@@ -330,16 +330,19 @@ export default function NewBriefPage() {
           <Card className="min-w-0 rounded-2xl py-6 md:py-8">
             <CardHeader className="px-6 md:px-8">
               <CardTitle className="text-lg font-semibold">
-                Contexte du client
+                Contexte du client — facultatif
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-6 px-6 md:px-8">
+              <p className="text-sm text-muted-foreground">
+                Précisez le contexte pour affiner la recommandation. Le nom du
+                client reste dans l’application.
+              </p>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="client-name">Nom du client</Label>
                 <Input
                   id="client-name"
                   name="client_name"
-                  aria-required="true"
                   aria-invalid={!!errors.clientName}
                   aria-describedby={
                     errors.clientName ? 'clientName-error' : undefined
@@ -362,12 +365,14 @@ export default function NewBriefPage() {
                   name="region"
                   value={form.market}
                   onValueChange={(market) =>
-                    updateForm((previous) => ({ ...previous, market }))
+                    updateForm((previous) => ({
+                      ...previous,
+                      market: market === 'not_specified' ? '' : market,
+                    }))
                   }
                 >
                   <SelectTrigger
                     id="target-market"
-                    aria-required="true"
                     aria-invalid={!!errors.market}
                     aria-describedby={
                       errors.market ? 'market-error' : undefined
@@ -377,6 +382,7 @@ export default function NewBriefPage() {
                     <SelectValue placeholder="Sélectionner un marché" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="not_specified">Non précisé</SelectItem>
                     {markets.map((market) => (
                       <SelectItem key={market} value={market}>
                         {market}
@@ -392,12 +398,14 @@ export default function NewBriefPage() {
                   name="category"
                   value={form.category}
                   onValueChange={(category) =>
-                    updateForm((previous) => ({ ...previous, category }))
+                    updateForm((previous) => ({
+                      ...previous,
+                      category: category === 'not_specified' ? '' : category,
+                    }))
                   }
                 >
                   <SelectTrigger
                     id="product-category"
-                    aria-required="true"
                     aria-invalid={!!errors.category}
                     aria-describedby={
                       errors.category ? 'category-error' : undefined
@@ -407,6 +415,7 @@ export default function NewBriefPage() {
                     <SelectValue placeholder="Sélectionner une catégorie" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="not_specified">Non précisée</SelectItem>
                     {categories[form.productType].map((category) => (
                       <SelectItem key={category} value={category}>
                         {category}
@@ -427,15 +436,13 @@ export default function NewBriefPage() {
                   id="client-type"
                   tabIndex={-1}
                   aria-label="Type de client"
-                  aria-required="true"
                   aria-invalid={!!errors.clientType}
                   aria-describedby={
                     errors.clientType ? 'clientType-error' : undefined
                   }
                   className="flex-wrap justify-start"
                   onValueChange={(clientType) => {
-                    if (clientType)
-                      updateForm((previous) => ({ ...previous, clientType }));
+                    updateForm((previous) => ({ ...previous, clientType }));
                   }}
                 >
                   {clientTypes.map((type) => (

@@ -5,7 +5,7 @@ import { createApp } from './app.mjs';
 const input = {
   product_type: 'parfum',
   brief: 'Un parfum chaleureux.',
-  region: 'Europe',
+  region: 'europe',
   preferences: {
     gourmand: 0,
     premium: 10,
@@ -46,6 +46,34 @@ test('contrat HTTP du mock : santé, types, erreurs, absence de résultat et COR
     assert.equal(result.recommendation.product.product_type, product_type);
     assert.equal(result.recommendation.match_score, 85);
   }
+  const minimal = { ...input };
+  delete minimal.region;
+  assert.equal((await post(minimal)).status, 200);
+  for (const [product_type, product_category] of [
+    ['parfum', 'fine_fragrance'],
+    ['parfum', 'body_hair_care'],
+    ['parfum', 'home_laundry'],
+    ['arome', 'beverages'],
+    ['arome', 'snacks_confectionery'],
+    ['arome', 'dairy_desserts'],
+    ['arome', 'plant_based_protein'],
+    ['arome', 'wellness_supplements'],
+  ]) {
+    const response = await post({
+      ...input,
+      product_type,
+      product_category,
+      client_type: 'emerging_brand',
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.ok(body.recommendation.reasons.length > 0);
+    assert.ok(
+      body.recommendation.limitations.some((message) =>
+        message.includes('product_category'),
+      ),
+    );
+  }
   const slow = await post({ ...input, brief: '[lent]' });
   assert.equal(slow.status, 200);
   assert.equal((await slow.json()).status, 'success');
@@ -57,6 +85,12 @@ test('contrat HTTP du mock : santé, types, erreurs, absence de résultat et COR
   assert.equal((await unavailable.json()).error.code, 'SERVICE_UNAVAILABLE');
   for (const body of [
     { ...input, region: '' },
+    { ...input, region: null },
+    { ...input, region: 'Europe' },
+    { ...input, client_type: 'inconnu' },
+    { ...input, product_category: 'beverages' },
+    { ...input, product_category: '' },
+    { ...input, client_type: null },
     { ...input, brief: '  ' },
     { ...input, preferences: { ...input.preferences, audace: 11 } },
     { ...input, preferences: {} },

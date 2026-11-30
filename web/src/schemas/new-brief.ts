@@ -43,19 +43,21 @@ export const newBriefSchema = z
   .object({
     productType: z.enum(['parfum', 'arome']),
     brief: z.string().trim().min(1, 'Renseignez la demande du client.'),
-    clientName: z.string().trim().min(1, 'Renseignez le nom du client.'),
+    clientName: z.string().trim(),
     market: z
       .string()
+      .trim()
       .refine(
-        (value) => markets.includes(value),
-        'Sélectionnez un marché visé.',
+        (value) => value === '' || markets.includes(value),
+        'Sélectionnez un marché valide.',
       ),
-    category: z.string().min(1, 'Sélectionnez une catégorie de produit.'),
+    category: z.string().trim(),
     clientType: z
       .string()
+      .trim()
       .refine(
-        (value) => clientTypes.includes(value),
-        'Sélectionnez un type de client.',
+        (value) => value === '' || clientTypes.includes(value),
+        'Sélectionnez un type de client valide.',
       ),
     preferences: z.object({
       gourmand: preference,

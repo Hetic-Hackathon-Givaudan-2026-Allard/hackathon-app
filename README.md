@@ -18,7 +18,7 @@ Compose construit les images si nécessaire, lance `data-mock`, attend son contr
 
 Après modification du code ou des dépendances, reconstruire avec `docker compose up --build`. Ce lancement utilise les sources copiées dans l’image ; utiliser le Dev Container ci-dessous pour le rechargement automatique pendant le développement.
 
-Remplir les champs obligatoires du formulaire puis cliquer sur **Trouver le meilleur Produit**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès ouvre une modale avec le nom, la description, le score, les raisons et les limites ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Le nom du client, la catégorie et le type de client sont validés localement mais ne sont pas envoyés : le contrat historique implémenté ne prévoit que `product_type`, `brief`, `preferences` et `region`.
+Remplir les champs obligatoires du formulaire puis cliquer sur **Trouver le meilleur Produit**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès ouvre une modale avec le nom, la description, le score, les raisons et les limites ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Seuls le type de produit, le brief et les cinq notes sont obligatoires. Le marché, la catégorie et le type de client sont facultatifs et envoyés uniquement lorsqu’ils sont renseignés, avec les valeurs techniques du contrat. Le nom du client reste local. Les sélecteurs proposent une option « Non précisé » et le type de client peut être désélectionné.
 
 Scénarios de démonstration (remplacer uniquement le brief, en gardant les autres champs renseignés) :
 
@@ -53,11 +53,11 @@ Si le port 5173 est déjà occupé et doit le rester, définir `WEB_PORT=5174` e
 
 Le [contrat OpenAPI 0.4.1](openapi.yaml) et la [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
 
-**Ce contrat est validé avec Data, avec le choix de `/ask`, mais n’est pas encore implémenté.** Le frontend et le mock utilisent encore l’ancien `POST /ask` avec région obligatoire et sans catégorie ni type de client. Le formulaire exige encore le contexte client. La version Data examinée avant cet accord expose `/recommend` avec `univers`, `bienetre` et une liste `recommendations` ; sa route `/ask` sert à la recherche documentaire. Data devra adapter ou déplacer cette route documentaire pour réserver `POST /ask` à la recommandation. Changer seulement l’adresse du service ne suffit pas pour les connecter.
+**Le frontend et le mock implémentent ce contrat.** Le contexte est facultatif ; le mock valide les valeurs et la compatibilité catégorie/univers sans effectuer de recherche réelle. Les champs facultatifs fournis sont signalés comme non exploités dans les limites de la réponse simulée.
 
-La suite du travail sera d’adapter la validation du formulaire, son mapping, le client HTTP, le mock et leurs tests selon le contrat validé. L’API applicative envisagée et le déploiement feront l’objet d’une décision distincte ; aucun intermédiaire Express n’est ajouté ici.
+La version Data examinée avant cet accord exposait `/recommend` avec `univers`, `bienetre` et une liste `recommendations`, et `/ask` pour la recherche documentaire. Le raccordement réel reste à vérifier après adaptation de leur service au contrat 0.4.1. L’API applicative envisagée et le déploiement feront l’objet d’une décision distincte.
 
-`web/.env.example` décrit l’adresse `VITE_DATA_API_URL` et le bandeau `VITE_DATA_API_MODE`. Ces paramètres ne changent pas le format des échanges. Les variables `VITE_*` sont publiques et ne doivent contenir aucun secret. Un appel direct depuis le navigateur nécessite une configuration CORS côté Data.
+`web/.env.example` décrit l’adresse `VITE_DATA_API_URL` et le bandeau `VITE_DATA_API_MODE`. Les variables `VITE_*` sont publiques et ne doivent contenir aucun secret. Un appel direct depuis le navigateur nécessite une configuration CORS côté Data. Pour mettre à jour le mock déjà démarré : `docker compose up --build -d data-mock`. Pour le lancement complet : `docker compose up --build`.
 
 ## Composants shadcn/ui
 

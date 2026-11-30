@@ -4,7 +4,7 @@
 - Date : 2026-11-12
 - Décideurs : Adrien ;
 
-> Mise à jour du 2026-11-30 : les mentions de `/ask` ci-dessous décrivent le socle historique. Le contrat OpenAPI 0.4.1, validé avec Data le 2026-11-30, conserve `/ask` avec un nouveau format et un contexte facultatif ; il n’est pas encore implémenté. Voir [ADR-0003](0003-contrat-api-openapi.md) et [le contrat à transmettre](../contrat-data.md). Le frontend et le mock restent inchangés. Une API applicative est envisagée mais n’est pas décidée par cette mise à jour.
+> Mise à jour du 2026-11-30 : les mentions de `/ask` ci-dessous décrivent le socle historique. Le contrat OpenAPI 0.4.1, validé avec Data le 2026-11-30, conserve `/ask` avec un nouveau format et un contexte facultatif ; il est désormais implémenté par le frontend et le mock. Voir [ADR-0003](0003-contrat-api-openapi.md) et [le contrat à transmettre](../contrat-data.md). Le contexte est facultatif et transmis uniquement si renseigné ; le nom du client reste local. Une API applicative est envisagée mais n’est pas décidée par cette mise à jour.
 
 ## Contexte
 

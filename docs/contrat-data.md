@@ -1,6 +1,6 @@
 # Contrat de recommandation Data
 
-Contrat validé avec l’équipe Data le **2026-11-30**, avec le choix de **`POST /ask`** pour la recommandation. Les règles métier restant à préciser avec Data et Product sont listées en fin de document. Référence structurée : [openapi.yaml](../openapi.yaml), version **0.4.1**. Ce document ne décrit pas une fonctionnalité déjà implémentée. Décision documentaire : [ADR-0003](adr/0003-contrat-api-openapi.md).
+Contrat validé avec l’équipe Data le **2026-11-30**, avec le choix de **`POST /ask`** pour la recommandation. Les règles métier restant à préciser avec Data et Product sont listées en fin de document. Référence structurée : [openapi.yaml](../openapi.yaml), version **0.4.1**. Le frontend et le mock implémentent ce contrat ; la conformité du service Data reste à vérifier. Décision documentaire : [ADR-0003](adr/0003-contrat-api-openapi.md).
 
 ## Requête : POST /ask
 

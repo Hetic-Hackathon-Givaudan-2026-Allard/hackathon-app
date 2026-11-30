@@ -13,9 +13,25 @@ export const responseSchema = z.discriminatedUnion('status', [
     recommendation: z.object({
       match_score: z.number().int().min(0).max(100),
       product: productSchema,
-      reasons: z.array(
-        z.object({ criterion: z.string(), explanation: z.string() }),
-      ),
+      reasons: z
+        .array(
+          z.object({
+            criterion: z.enum([
+              'brief',
+              'product_type',
+              'gourmand',
+              'premium',
+              'naturel',
+              'audace',
+              'bien_etre',
+              'region',
+              'product_category',
+              'client_type',
+            ]),
+            explanation: z.string(),
+          }),
+        )
+        .min(1),
       limitations: z.array(z.string()),
     }),
   }),
@@ -34,12 +50,41 @@ const errorSchema = z.object({
 });
 export type RecommendationResponse = z.infer<typeof responseSchema>;
 
+const regionValues: Record<string, string> = {
+  'Asie-Pacifique': 'asia_pacific',
+  Europe: 'europe',
+  'Amérique du Nord': 'north_america',
+  'Amérique Latine': 'latin_america',
+  'Moyen-Orient & Afrique': 'middle_east_africa',
+};
+const categoryValues: Record<string, string> = {
+  'Parfumerie Fine': 'fine_fragrance',
+  'Soin corps & cheveux': 'body_hair_care',
+  'Linge et maison': 'home_laundry',
+  Boissons: 'beverages',
+  'Snacking & confiserie': 'snacks_confectionery',
+  'Laitiers & dessert': 'dairy_desserts',
+  'Plant-based et protéines': 'plant_based_protein',
+  'Bien-être et compléments': 'wellness_supplements',
+};
+const clientTypeValues: Record<string, string> = {
+  Multinationale: 'multinational',
+  'Jeune marque': 'emerging_brand',
+  'Régionale ou locale': 'regional_local',
+};
+
 export function toAskRequest(form: NewBriefForm) {
   return {
     product_type: form.productType,
     brief: form.brief,
     preferences: form.preferences,
-    region: form.market,
+    ...(form.market ? { region: regionValues[form.market] } : {}),
+    ...(form.category
+      ? { product_category: categoryValues[form.category] }
+      : {}),
+    ...(form.clientType
+      ? { client_type: clientTypeValues[form.clientType] }
+      : {}),
   };
 }
 
