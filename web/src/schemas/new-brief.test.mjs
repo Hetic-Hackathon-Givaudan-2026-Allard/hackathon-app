@@ -31,13 +31,7 @@ test('accepte les deux types de produit et les bornes 0 et 10', () => {
 });
 
 test('refuse chaque information obligatoire vide, y compris les espaces seuls', () => {
-  for (const field of [
-    'brief',
-    'clientName',
-    'market',
-    'category',
-    'clientType',
-  ]) {
+  for (const field of ['brief']) {
     for (const value of ['', '   ']) {
       const result = newBriefSchema.safeParse({ ...validForm, [field]: value });
       assert.equal(result.success, false, field);
@@ -84,4 +78,23 @@ test('normalise les espaces des textes valides', () => {
   });
   assert.equal(result.brief, 'Un brief');
   assert.equal(result.clientName, 'Client');
+});
+
+test('accepte le contexte vide et refuse les champs obligatoires absents', () => {
+  assert.equal(
+    newBriefSchema.safeParse({
+      ...validForm,
+      clientName: '',
+      market: '',
+      category: '',
+      clientType: '',
+    }).success,
+    true,
+  );
+  for (const field of ['productType', 'brief', 'preferences']) {
+    assert.equal(
+      newBriefSchema.safeParse({ ...validForm, [field]: undefined }).success,
+      false,
+    );
+  }
 });

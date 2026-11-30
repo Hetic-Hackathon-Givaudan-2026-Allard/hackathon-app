@@ -27,7 +27,7 @@ const result = {
       name: 'Test',
       description: 'Test',
     },
-    reasons: [],
+    reasons: [{ criterion: 'brief', explanation: 'Exemple.' }],
     limitations: [],
   },
 };
@@ -39,10 +39,15 @@ const options = {
 test('envoie uniquement le contrat Data et accepte une réponse valide', async (t) => {
   assert.deepEqual(Object.keys(toAskRequest(form)).sort(), [
     'brief',
+    'client_type',
     'preferences',
+    'product_category',
     'product_type',
     'region',
   ]);
+  assert.equal(toAskRequest(form).region, 'europe');
+  assert.equal(toAskRequest(form).product_category, 'fine_fragrance');
+  assert.equal(toAskRequest(form).client_type, 'emerging_brand');
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     assert.equal(url, 'https://data.example.test/ask');
     assert.deepEqual(JSON.parse(init.body), toAskRequest(form));
@@ -97,5 +102,16 @@ test('présente une erreur lisible en cas de panne réseau', async (t) => {
   await assert.rejects(
     requestRecommendation(form, options),
     /Service inaccessible/,
+  );
+});
+
+test('omet le contexte non renseigné et garde le nom du client local', () => {
+  assert.deepEqual(
+    toAskRequest({ ...form, market: '', category: '', clientType: '' }),
+    {
+      product_type: 'parfum',
+      brief: form.brief,
+      preferences: form.preferences,
+    },
   );
 });

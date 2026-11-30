@@ -1,35 +1,37 @@
 # 0003. Nous documentons le contrat HTTP dans un fichier OpenAPI versionné
 
 - Statut : proposée
-- Date : 2026-11-10
-- Décideurs : Adrien ;
+- Date : 2026-11-30
+- Décideurs : Adrien ; contrat validé avec l’équipe Data le 2026-11-30, validation formelle de l’ADR à recueillir
 
 ## Contexte
 
-Le frontend React devra appeler un service de recommandation recevant un type de produit, un brief, cinq préférences et une région. L’équipe Data développe FastAPI dans un dépôt distinct ; le contrat de `POST /ask` et `GET /health` a été défini ensemble.
+Avant cette évolution, le frontend et le mock implémentaient un ancien `POST /ask` avec `product_type`, `brief`, cinq préférences et `region`. Le formulaire recueille aussi une catégorie, un type de client et un nom de client. La version du service Data examinée avant l’accord expose `/recommend` avec un format différent ; `/ask` y concerne la recherche documentaire. Un changement d’URL seul ne suffit pas pour les raccorder.
 
-Le fichier `openapi.yaml` décrit désormais le contrat convenu avec Data pour `GET /health` et `POST /ask`, incluant `region` et les exemples de succès, absence de correspondance et erreur. Il remplace la documentation de l’ancien socle Express retiré. Les consignes demandent un contrat versionné et un ADR qui le cite.
+Les consignes demandent un fichier OpenAPI versionné et un ADR qui le cite. L’équipe Data a validé le nouveau contrat et demandé de conserver `/ask` pour la recommandation. Le frontend et le mock sont désormais adaptés, avec leurs tests ; le raccordement Data reste à vérifier.
 
 ## Options
 
-1. **Documenter les routes uniquement dans le README.** Avantages : rédaction simple et lecture directe dans GitHub. Inconvénients : absence de contrat structuré exploitable par les outils OpenAPI ; cette option seule ne répond pas à l’exigence d’un fichier OpenAPI.
-2. **Conserver uniquement une documentation interactive hébergée.** Avantages : consultation et essais depuis un navigateur. Inconvénients : dépendance à la disponibilité du service ; une page Swagger seule ne fournit pas de contrat versionné dans notre dépôt et ne répond pas à la consigne.
-3. **Conserver un fichier OpenAPI versionné avec le code.** Avantages : contrat structuré, historique Git, consultation avec des outils compatibles et validation du format. Inconvénients : maintenance nécessaire pour éviter un écart entre le contrat et l’implémentation.
+1. Documenter uniquement dans le README : lecture simple, mais absence de schéma structuré et de validation OpenAPI.
+2. Conserver uniquement le Swagger du service Data : documentation proche du serveur, mais dépendante de sa disponibilité et insuffisante pour versionner notre proposition.
+3. Versionner OpenAPI et un document de transmission : schémas et exemples consultables sans serveur ; maintenance manuelle et risque d’écart avec le code.
 
 ## Décision
 
-Nous choisissons l’option 3 comme proposition à valider, parce qu’elle permet de partager et de versionner le contrat HTTP avec le code sans dépendre de la disponibilité d’un service.
+Nous choisissons l’option 3 comme proposition, parce qu’elle permet de relire un contrat précis avant son implémentation.
 
-Le fichier de référence est [openapi.yaml](../../openapi.yaml). Il décrit `GET /health`, qui retourne HTTP 200 avec `{"status":"ok"}`, et le contrat convenu pour `POST /ask` : `product_type`, `brief`, `preferences` et `region`. Les deux résultats métier retournent HTTP 200 : `success` contient une recommandation et `no_match` contient `recommendation: null` et un message. L’erreur contient `error.code`, `error.message` et `error.details`. Les codes HTTP d’erreur n’étant pas précisés, le document utilise `default` sans inventer de statuts. Les routes sont simulées par `tools/data-mock/app.mjs`, selon l’ADR-0004 ; le fichier ne prouve pas la conformité du service FastAPI distant.
+[openapi.yaml](../../openapi.yaml), version 0.4.1, décrit la cible `POST /ask` et `GET /health`. [docs/contrat-data.md](../contrat-data.md) présente les exemples et les points à valider. Le contrat est validé avec Data, et est implémenté par le frontend et le mock. Data devra adapter ou déplacer la route documentaire `/ask` de la version examinée pour éviter un conflit de routes.
 
-Les valeurs autorisées pour `region`, leur interprétation, la longueur maximale du brief et les autres codes d’erreur ne sont pas définis par cet accord. Ces points seront documentés lorsqu’ils seront précisés avec Data.
+Le type de produit, le brief et les cinq notes entières de 0 à 10 sont obligatoires. La région, la catégorie et le type de client sont facultatifs et omis quand ils ne sont pas renseignés ; leur absence n’ajoute aucune contrainte. Une catégorie doit correspondre à l’univers choisi. Le nom du client reste côté applicatif.
 
-Toute modification d’une route, d’une requête ou d’une réponse devra être accompagnée de la mise à jour du contrat dans la même pull request. La vérification portera sur la validité OpenAPI du fichier et sur sa correspondance avec le code. La validation du format ne garantit pas à elle seule cette correspondance.
+La réponse contient une recommandation unique avec score entier de 0 à 100, produit, raisons et limites, ou `no_match`. Les erreurs convenues utilisent 422 pour la validation et 503 pour une indisponibilité, avec une enveloppe `error`. Ces formats exigent une adaptation du service Data, notamment de ses erreurs FastAPI natives.
 
-Le README sert de point d’entrée vers le fichier. Une documentation interactive pourra le compléter sans remplacer la copie versionnée.
+Les règles de filtrage et de classement, le seuil de pertinence et l’exploitation effective des champs facultatifs restent à valider. Les raisons doivent être fondées sur les données ; les informations fournies mais non exploitées doivent être signalées. Le score n’est pas une probabilité de satisfaction.
+
+Le frontend et le mock ont été adaptés avec leurs tests. Le mock ne calcule pas de recommandation réelle et signale les champs facultatifs non exploités. Les prochaines évolutions devront préciser si elles concernent une proposition ou le contrat implémenté. La validation OpenAPI vérifie le document, pas la conformité du serveur.
 
 ## Conséquences
 
-- Positives : le contrat est accessible dans le dépôt sans démarrer l’API ; il est consultable avec des outils compatibles OpenAPI ; ses évolutions peuvent être relues en pull request et comparées dans Git ; il fournit une référence commune pour préparer les appels et les réponses simulées.
-- Négatives, à accepter : le fichier actuel est maintenu manuellement ; chaque évolution de l’API demande une vérification documentaire supplémentaire ; un document valide peut néanmoins décrire un comportement différent de celui du serveur. Cet ADR ne met pas en place de contrôle automatique de conformité.
-- À revoir si : le contrat est généré automatiquement depuis le code, une autre source de référence est adoptée avec l’équipe ou les frontières entre les API évoluent. Dans le cas d’une génération, le maintien d’un fichier OpenAPI dans le dépôt devra rester compatible avec les consignes d’évaluation.
+- Positives : contrat partageable avec Data ; champs, valeurs et exemples explicites ; distinction entre cible et implémentation ; contrat accessible sans démarrer le service.
+- Négatives, à accepter : conformité de FastAPI restant à vérifier ; double maintenance du document de transmission et du schéma ; besoin d’accord métier avant de promettre l’utilisation du contexte.
+- À revoir si : Data demande une autre structure, les règles métier évoluent ou une génération du contrat depuis le serveur devient la référence.
