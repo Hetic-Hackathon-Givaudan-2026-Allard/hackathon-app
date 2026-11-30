@@ -12,8 +12,11 @@ Une décision structurante correspond à un fichier court, versionné avec le co
 | [0002](0002-stack-et-responsabilites.md)    | MVP React et service FastAPI Data                    | proposée |
 | [0003](0003-contrat-api-openapi.md)         | Contrat HTTP documenté avec OpenAPI                  | proposée |
 | [0004](0004-service-data-simule.md)         | Service Data simulé avec Express et Compose          | proposée |
+| [0005](0005-api-applicative.md)             | Relais applicatif Express vers Data                  | proposée |
 
-L’[ADR-0002](0002-stack-et-responsabilites.md) décrit le socle React/FastAPI envisagé et l’[ADR-0004](0004-service-data-simule.md) le mock Express existant. Le frontend et le mock utilisent `/ask` avec contexte facultatif. L’[ADR-0003](0003-contrat-api-openapi.md) documente OpenAPI 0.4.1 pour `/ask`, avec contexte facultatif, validé avec Data le 2026-11-30 ; le frontend et le mock sont adaptés ; le raccordement Data reste à vérifier. Le statut proposé de l’ADR concerne la décision documentaire, distincte de cet accord sur le contrat. Voir [le document de transmission](../contrat-data.md).
+L’[ADR-0002](0002-stack-et-responsabilites.md) décrit le socle React/FastAPI envisagé et l’[ADR-0004](0004-service-data-simule.md) le mock Express existant. Le frontend et le mock utilisent `/ask` avec contexte facultatif. L’[ADR-0003](0003-contrat-api-openapi.md) documente OpenAPI 0.5.0 pour `/ask`, avec contexte facultatif, validé avec Data le 2026-11-30 ; le frontend et le mock sont adaptés ; le raccordement Data reste à vérifier. Le statut proposé de l’ADR concerne la décision documentaire, distincte de cet accord sur le contrat. Voir [le document de transmission](../contrat-data.md).
+
+L’[ADR-0005](0005-api-applicative.md) propose et décrit le relais Express désormais implémenté entre React et Data ; il fait évoluer le choix initial d’appel direct de l’ADR-0002, qui reste au statut proposé.
 
 L'ADR reste au statut « proposée » tant que sa validation n'a pas été formalisée. La présence de composants dans le socle actuel ne vaut pas décision définitive de les conserver.
 

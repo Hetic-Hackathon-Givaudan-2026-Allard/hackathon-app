@@ -1,7 +1,7 @@
 ## Lancer
 
-- Ouvrir le projet dans le Dev Container défini par `.devcontainer/devcontainer.json` ; sa création exécute `npm ci` ; `runServices` lance `dev` et `data-mock`.
-- Depuis `/workspace`, `npm run dev` lance React/Vite sur le port 5173 ; `compose.yaml` lance par défaut `web` et `data-mock` ; `dev` est derrière le profil `dev`.
+- Ouvrir le projet dans le Dev Container défini par `.devcontainer/devcontainer.json` ; sa création exécute `npm ci` ; `runServices` lance `dev`, `app-api` et `data-mock`.
+- Depuis `/workspace`, `npm run dev` lance React/Vite sur le port 5173 ; `compose.yaml` lance par défaut `web`, `app-api` et `data-mock` ; `dev` est derrière le profil `dev`.
 - `web/src/App.tsx` affiche les espaces de navigation ; `web/src/components/app-sidebar.tsx` définit Nouveau Brief, Projets et Réglages, avec un appel Data depuis `web/src/pages/NewBriefPage.tsx`.
 
 ## Règles
@@ -15,14 +15,14 @@
 
 ## Décisions
 
-- `docs/adr/0002-stack-et-responsabilites.md` décrit la cible React vers FastAPI ; le mock Express dédié est documenté dans `docs/adr/0004-service-data-simule.md`.
-- `openapi.yaml` version 0.4.1 décrit le contrat validé avec Data pour `GET /health` et `POST /ask`, documenté dans `docs/contrat-data.md` ; le frontend et `tools/data-mock/app.mjs` implémentent `/ask` avec contexte facultatif ; suivre `docs/adr/0003-contrat-api-openapi.md` pour le maintenir.
+- `docs/adr/0002-stack-et-responsabilites.md` décrit le choix initial ; `docs/adr/0005-api-applicative.md` propose désormais React vers Express applicatif puis FastAPI ; le mock Express dédié est documenté dans `docs/adr/0004-service-data-simule.md`.
+- `openapi.yaml` version 0.5.0 décrit le contrat validé avec Data pour `GET /health` et `POST /ask`, documenté dans `docs/contrat-data.md` ; le frontend appelle `api/app.mjs`, qui valide et relaie vers `tools/data-mock/app.mjs` ou Data ; ils implémentent `/ask` avec contexte facultatif ; suivre `docs/adr/0003-contrat-api-openapi.md` pour le maintenir.
 - Suivre le modèle et le registre de `docs/adr/README.md` ; proposer un remplacement avant de modifier une décision acceptée.
 
-- `web/.env.example` décrit l’URL et le mode mock/real ; conserver le bandeau en simulation et ne placer aucun secret dans `VITE_*`.
+- `.env.example` configure `DATA_API_URL` et `DATA_API_TIMEOUT_MS` côté serveur ; `web/.env.example` configure `VITE_APP_API_URL` et le mode mock/real ; conserver le bandeau en simulation et ne placer aucun secret dans `VITE_*`.
 
 ## À ne pas faire
 
-- Ne pas transformer Express en backend applicatif ni réintroduire PostgreSQL ou l’historique sans réexaminer `docs/adr/0002-stack-et-responsabilites.md`.
+- Conserver `api/` distinct de `tools/data-mock/` selon `docs/adr/0005-api-applicative.md` ; ne pas ajouter PostgreSQL ou l’historique sans nouvelle décision.
 - Ne pas effacer les anciennes données locales de `db/data/` ni `api/.env` lors du nettoyage du code ; `.gitignore` les exclut et `compose.yaml` ne les utilise plus.
 - Ne pas contourner `.husky/pre-commit` avec `git commit --no-verify` ; installer les dépendances avec `npm install` dans le Dev Container.
