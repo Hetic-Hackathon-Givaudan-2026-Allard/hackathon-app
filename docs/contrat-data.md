@@ -1,6 +1,6 @@
 # Contrat de recommandation Data
 
-Contrat validé avec l’équipe Data le **2026-11-30**, avec le choix de **`POST /ask`** pour la recommandation. Les règles métier restant à préciser avec Data et Product sont listées en fin de document. Référence structurée : [openapi.yaml](../openapi.yaml), version **0.4.1**. Le frontend et le mock implémentent ce contrat ; la conformité du service Data reste à vérifier. Décision documentaire : [ADR-0003](adr/0003-contrat-api-openapi.md).
+Contrat validé avec l’équipe Data le **2026-11-30**, avec le choix de **`POST /ask`** pour la recommandation. Les règles métier restant à préciser avec Data et Product sont listées en fin de document. Référence structurée : [openapi.yaml](../openapi.yaml), version **0.5.0** (inclut les erreurs propres au relais applicatif). Le frontend et le mock implémentent ce contrat ; la conformité du service Data reste à vérifier. Décision documentaire : [ADR-0003](adr/0003-contrat-api-openapi.md).
 
 ## Requête : POST /ask
 
@@ -159,3 +159,16 @@ Réponse **200 OK**, avec `status: "ok"` obligatoire. Les métadonnées du servi
 ```
 
 Ce contrôle ne garantit ni une recommandation complète ni la disponibilité des modèles. `chunks` concerne la base documentaire ; les noms des modèles indiquent leur configuration.
+
+## Relais applicatif
+
+Le frontend appelle désormais l’API Express `api/`, qui relaie le même JSON vers le service configuré par `DATA_API_URL`. Le contrat Data validé reste identique ; les erreurs supplémentaires suivantes concernent le relais, sans imposer leur implémentation à FastAPI :
+
+| HTTP | Code                    | Situation                                                  |
+| ---- | ----------------------- | ---------------------------------------------------------- |
+| 413  | `PAYLOAD_TOO_LARGE`     | Corps de requête supérieur à 64 Kio                        |
+| 500  | `INTERNAL_ERROR`        | Erreur interne du relais                                   |
+| 502  | `INVALID_DATA_RESPONSE` | Réponse Data invalide, statut non prévu ou mauvais univers |
+| 504  | `DATA_TIMEOUT`          | Délai Data dépassé                                         |
+
+Les erreurs utilisent la même enveloppe `error`, avec `details: []`. Une panne réseau retourne 503 `SERVICE_UNAVAILABLE`. Les erreurs conformes de Data 422/503 sont transmises ; les autres erreurs sont normalisées sans exposer leur corps brut. Le délai par défaut est de 30 secondes, configurable côté serveur.

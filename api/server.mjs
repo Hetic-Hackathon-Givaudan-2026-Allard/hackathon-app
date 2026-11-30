@@ -1,0 +1,16 @@
+import console from 'node:console';
+import process from 'node:process';
+import { createApp } from './app.mjs';
+
+const port = Number(process.env.PORT || 3000);
+const server = createApp({
+  dataApiUrl: process.env.DATA_API_URL || 'http://data-mock:8000',
+  timeoutMs: Number(process.env.DATA_API_TIMEOUT_MS || 30_000),
+  origins: (process.env.CORS_ORIGINS || 'http://localhost:5173')
+    .split(',')
+    .map((value) => value.trim()),
+}).listen(port, '0.0.0.0', () =>
+  console.log(`API applicative sur le port ${port}`),
+);
+process.on('SIGTERM', () => server.close());
+process.on('SIGINT', () => server.close());

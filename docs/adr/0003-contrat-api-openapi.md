@@ -20,7 +20,7 @@ Les consignes demandent un fichier OpenAPI versionné et un ADR qui le cite. L�
 
 Nous choisissons l’option 3 comme proposition, parce qu’elle permet de relire un contrat précis avant son implémentation.
 
-[openapi.yaml](../../openapi.yaml), version 0.4.1, décrit la cible `POST /ask` et `GET /health`. [docs/contrat-data.md](../contrat-data.md) présente les exemples et les points à valider. Le contrat est validé avec Data, et est implémenté par le frontend et le mock. Data devra adapter ou déplacer la route documentaire `/ask` de la version examinée pour éviter un conflit de routes.
+[openapi.yaml](../../openapi.yaml), version 0.5.0, décrit la cible `POST /ask` et `GET /health`. [docs/contrat-data.md](../contrat-data.md) présente les exemples et les points à valider. Le contrat est validé avec Data, et est implémenté par le frontend et le mock. Data devra adapter ou déplacer la route documentaire `/ask` de la version examinée pour éviter un conflit de routes.
 
 Le type de produit, le brief et les cinq notes entières de 0 à 10 sont obligatoires. La région, la catégorie et le type de client sont facultatifs et omis quand ils ne sont pas renseignés ; leur absence n’ajoute aucune contrainte. Une catégorie doit correspondre à l’univers choisi. Le nom du client reste côté applicatif.
 
@@ -35,3 +35,5 @@ Le frontend et le mock ont été adaptés avec leurs tests. Le mock ne calcule p
 - Positives : contrat partageable avec Data ; champs, valeurs et exemples explicites ; distinction entre cible et implémentation ; contrat accessible sans démarrer le service.
 - Négatives, à accepter : conformité de FastAPI restant à vérifier ; double maintenance du document de transmission et du schéma ; besoin d’accord métier avant de promettre l’utilisation du contexte.
 - À revoir si : Data demande une autre structure, les règles métier évoluent ou une génération du contrat depuis le serveur devient la référence.
+
+Le relais applicatif de l’[ADR-0005](0005-api-applicative.md) ajoute les erreurs 413, 500, 502 et 504 dans OpenAPI 0.5.0 sans modifier les champs du contrat Data validé.

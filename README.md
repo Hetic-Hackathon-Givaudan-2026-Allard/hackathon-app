@@ -14,7 +14,7 @@ cd hackathon-app
 docker compose up
 ```
 
-Compose construit les images si nécessaire, lance `data-mock`, attend son contrôle de santé puis lance `web`. Ouvrir [http://localhost:5173](http://localhost:5173). La santé du mock est accessible sur [http://localhost:8000/health](http://localhost:8000/health). Les ports sont publiés uniquement sur la machine locale.
+Compose construit les images si nécessaire et lance `data-mock`, `app-api` et `web`. Le frontend attend la santé de l’API applicative. Ouvrir [http://localhost:5173](http://localhost:5173). La santé de l’API applicative est accessible sur [http://localhost:3000/health](http://localhost:3000/health). La santé du mock est accessible sur [http://localhost:8000/health](http://localhost:8000/health). Les ports sont publiés uniquement sur la machine locale.
 
 Après modification du code ou des dépendances, reconstruire avec `docker compose up --build`. Ce lancement utilise les sources copiées dans l’image ; utiliser le Dev Container ci-dessous pour le rechargement automatique pendant le développement.
 
@@ -39,25 +39,35 @@ Arrêter avec `Ctrl+C` puis `docker compose down`. Les anciens fichiers `db/data
 
 Installer VS Code et Dev Containers. Ouvrir le dossier puis lancer **Dev Containers: Reopen in Container**, ou **Dev Containers: Rebuild Container** si un ancien conteneur existe.
 
-La configuration démarre uniquement `dev` et `data-mock`, puis installe les dépendances avec `npm ci`. Dans le terminal du conteneur, depuis `/workspace` :
+La configuration démarre `dev`, `app-api` et `data-mock`, puis installe les dépendances avec `npm ci`. Dans le terminal du conteneur, depuis `/workspace` :
 
 ```shell
 npm run dev
 ```
 
-Ouvrir le port 5173 transféré par VS Code. Arrêter préalablement le service Compose `web` s’il occupe déjà ce port (`docker compose stop web`). Le mock reste disponible sur le port 8000. Les sources du frontend sont montées ; Vite recharge les modifications. Après une modification du mock, reconstruire son image avec `docker compose up --build -d data-mock`, ou utiliser `npm run dev:mock` après avoir arrêté son conteneur.
+Ouvrir le port 5173 transféré par VS Code. Arrêter préalablement le service Compose `web` s’il occupe déjà ce port (`docker compose stop web`). L’API applicative reste disponible sur le port 3000 et le mock sur le port 8000. Les sources du frontend sont montées ; Vite recharge les modifications. Après une modification du mock, reconstruire son image avec `docker compose up --build -d data-mock`, ou utiliser `npm run dev:mock` après avoir arrêté son conteneur.
 
 Si le port 5173 est déjà occupé et doit le rester, définir `WEB_PORT=5174` et `CORS_ORIGINS=http://localhost:5174` dans le fichier `.env` racine avant de lancer Compose ; ouvrir alors le port 5174.
 
 ## Contrat validé et intégration Data
 
-Le [contrat OpenAPI 0.4.1](openapi.yaml) et la [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
+Le [contrat OpenAPI 0.5.0](openapi.yaml) et le [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
 
 **Le frontend et le mock implémentent ce contrat.** Le contexte est facultatif ; le mock valide les valeurs et la compatibilité catégorie/univers sans effectuer de recherche réelle. Les champs facultatifs fournis sont signalés comme non exploités dans les limites de la réponse simulée.
 
-La version Data examinée avant cet accord exposait `/recommend` avec `univers`, `bienetre` et une liste `recommendations`, et `/ask` pour la recherche documentaire. Le raccordement réel reste à vérifier après adaptation de leur service au contrat 0.4.1. L’API applicative envisagée et le déploiement feront l’objet d’une décision distincte.
+La version Data examinée avant cet accord exposait `/recommend` avec `univers`, `bienetre` et une liste `recommendations`, et `/ask` pour la recherche documentaire. Le raccordement réel reste à vérifier après adaptation de leur service au contrat validé. L’API applicative est décrite par l’[ADR-0005](docs/adr/0005-api-applicative.md).
 
-`web/.env.example` décrit l’adresse `VITE_DATA_API_URL` et le bandeau `VITE_DATA_API_MODE`. Les variables `VITE_*` sont publiques et ne doivent contenir aucun secret. Un appel direct depuis le navigateur nécessite une configuration CORS côté Data. Pour mettre à jour le mock déjà démarré : `docker compose up --build -d data-mock`. Pour le lancement complet : `docker compose up --build`.
+Le parcours est désormais **React → API applicative Express → mock ou FastAPI**. Le frontend n’appelle plus directement Data. L’API applicative dans `api/` est distincte du mock et n’ajoute ni stockage ni authentification.
+
+Copier `.env.example` vers `.env` à la racine pour configurer Compose. `VITE_APP_API_URL` désigne l’API applicative accessible depuis le navigateur (par défaut `http://localhost:3000`). `DATA_API_URL` est uniquement côté serveur (par défaut `http://data-mock:8000`). `DATA_API_TIMEOUT_MS` vaut 30000 par défaut ; conserver un délai inférieur aux 60 secondes du client web. `CORS_ORIGINS` autorise les origines du frontend sur l’API applicative. Aucun secret ne doit être placé dans `VITE_*`.
+
+Pour utiliser FastAPI local sur Mac après sa mise en conformité, définir `DATA_API_URL=http://host.docker.internal:8001`. Pour un service distant, utiliser son URL HTTPS. Redémarrer avec `docker compose up --build -d app-api`. Data n’a pas besoin d’autoriser le navigateur via CORS pour cet appel serveur à serveur. Le mode `VITE_DATA_API_MODE=real` enlève le bandeau de simulation : le modifier uniquement avec le changement réel de cible, puis reconstruire `web` ou redémarrer Vite.
+
+Dans le Dev Container, le frontend utilise `web/.env.local` (voir `web/.env.example`) et se lance avec `npm run dev`. Après une modification de l’API, reconstruire `docker compose up --build -d app-api`, ou arrêter son conteneur et utiliser `DATA_API_URL=http://data-mock:8000 npm run dev:api` dans le Dev Container. Ne pas lancer deux processus sur le même port. Après une modification du mock : `docker compose up --build -d data-mock`.
+
+L’API valide les entrées avant tout appel distant, limite le corps à 64 Kio, vérifie la réponse et l’univers du produit, puis relaie `success`, `no_match` et les erreurs Data conformes 422/503. Elle retourne 503 si Data est inaccessible, 504 en cas de délai dépassé et 502 en cas de réponse incompatible. Les détails techniques des exceptions ne sont pas exposés. `GET /health` vérifie uniquement que l’API répond, sans tester la disponibilité de Data.
+
+Les scénarios `[sans-resultat]`, `[erreur]` et `[lent]` passent par le relais. Pour tester le délai dépassé avec `[lent]`, définir temporairement `DATA_API_TIMEOUT_MS=1000` puis redémarrer `app-api` ; rétablir 30000 après le test. Les schémas de `api/contract.mjs`, du mock et du client web sont maintenus manuellement avec `openapi.yaml`.
 
 ## Composants shadcn/ui
 
@@ -79,6 +89,7 @@ La configuration se trouve dans `web/components.json`, les styles dans `web/src/
 | `web/src/schemas/new-brief.ts`                 | Validation Zod du formulaire                               |
 | `web/src/services/data-api.ts`                 | Conversion vers le contrat Data et validation des réponses |
 | `web/src/components/recommendation-result.tsx` | Produit recommandé ou absence de résultat                  |
+| `api/`                                         | API applicative, validation et relais HTTP vers Data       |
 | `tools/data-mock/app.mjs`                      | Routes Express et données simulées                         |
 | `Dockerfile`, `compose.yaml`                   | Images et lancement complet                                |
 | `.devcontainer/`                               | Poste de développement VS Code                             |

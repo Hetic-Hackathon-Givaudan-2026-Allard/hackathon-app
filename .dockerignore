@@ -5,4 +5,3 @@
 **/.env.local
 **/.env.*.local
 db/data
-api
