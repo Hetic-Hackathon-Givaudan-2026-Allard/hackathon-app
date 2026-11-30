@@ -18,7 +18,7 @@ Compose construit les images si nécessaire, lance `data-mock`, attend son contr
 
 Après modification du code ou des dépendances, reconstruire avec `docker compose up --build`. Ce lancement utilise les sources copiées dans l’image ; utiliser le Dev Container ci-dessous pour le rechargement automatique pendant le développement.
 
-Remplir les champs obligatoires du formulaire puis cliquer sur **Trouver le meilleur Produit**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès ouvre une modale avec le nom, la description, le score, les raisons et les limites ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Le nom du client, la catégorie et le type de client sont validés localement mais ne sont pas envoyés : le contrat Data ne prévoit que `product_type`, `brief`, `preferences` et `region`.
+Remplir les champs obligatoires du formulaire puis cliquer sur **Trouver le meilleur Produit**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès ouvre une modale avec le nom, la description, le score, les raisons et les limites ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Le nom du client, la catégorie et le type de client sont validés localement mais ne sont pas envoyés : le contrat historique implémenté ne prévoit que `product_type`, `brief`, `preferences` et `region`.
 
 Scénarios de démonstration (remplacer uniquement le brief, en gardant les autres champs renseignés) :
 
@@ -49,22 +49,15 @@ Ouvrir le port 5173 transféré par VS Code. Arrêter préalablement le service 
 
 Si le port 5173 est déjà occupé et doit le rester, définir `WEB_PORT=5174` et `CORS_ORIGINS=http://localhost:5174` dans le fichier `.env` racine avant de lancer Compose ; ouvrir alors le port 5174.
 
-## Passer au service Data réel
+## Contrat validé et intégration Data
 
-Dans le Dev Container, copier `web/.env.example` vers `web/.env.local`, puis renseigner :
+Le [contrat OpenAPI 0.4.1](openapi.yaml) et la [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
 
-```dotenv
-VITE_DATA_API_URL=https://adresse-du-tunnel-data.ngrok-free.app
-VITE_DATA_API_MODE=real
-```
+**Ce contrat est validé avec Data, avec le choix de `/ask`, mais n’est pas encore implémenté.** Le frontend et le mock utilisent encore l’ancien `POST /ask` avec région obligatoire et sans catégorie ni type de client. Le formulaire exige encore le contexte client. La version Data examinée avant cet accord expose `/recommend` avec `univers`, `bienetre` et une liste `recommendations` ; sa route `/ask` sert à la recherche documentaire. Data devra adapter ou déplacer cette route documentaire pour réserver `POST /ask` à la recommandation. Changer seulement l’adresse du service ne suffit pas pour les connecter.
 
-Redémarrer Vite. Pour le lancement Compose, définir ces variables dans `.env` à la racine (ignoré par Git), puis lancer `docker compose up --build -d web`. Les variables Compose prennent priorité sur `web/.env.local`.
+La suite du travail sera d’adapter la validation du formulaire, son mapping, le client HTTP, le mock et leurs tests selon le contrat validé. L’API applicative envisagée et le déploiement feront l’objet d’une décision distincte ; aucun intermédiaire Express n’est ajouté ici.
 
-Le frontend appelle directement l’URL configurée, sans proxy Express. Le mock peut être arrêté après le lancement de `web` avec `docker compose stop data-mock`. FastAPI doit autoriser l’origine du frontend via CORS. L’URL doit être accessible depuis le navigateur : ne pas utiliser le nom Docker `data-mock`. Les variables `VITE_*` sont publiques ; aucune clé secrète ne doit y figurer.
-
-Le mode (`mock` ou `real`) contrôle le bandeau, pas l’adresse : modifier les deux variables ensemble. Le délai frontend est provisoirement de 60 secondes. Vérifier le contrat, les erreurs et les CORS avec Data avant le branchement réel.
-
-Le [fichier OpenAPI](openapi.yaml) décrit `/health` et `/ask`. Les codes HTTP d’erreur de Data restent à confirmer ; le mock utilise localement 422 pour la validation, 413 pour un corps trop grand, 503 pour `[erreur]` et 500 pour une erreur interne. Ces choix de simulation ne définissent pas les codes du service distant.
+`web/.env.example` décrit l’adresse `VITE_DATA_API_URL` et le bandeau `VITE_DATA_API_MODE`. Ces paramètres ne changent pas le format des échanges. Les variables `VITE_*` sont publiques et ne doivent contenir aucun secret. Un appel direct depuis le navigateur nécessite une configuration CORS côté Data.
 
 ## Composants shadcn/ui
 

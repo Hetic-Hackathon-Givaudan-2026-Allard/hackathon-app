@@ -13,7 +13,7 @@ Une décision structurante correspond à un fichier court, versionné avec le co
 | [0003](0003-contrat-api-openapi.md)         | Contrat HTTP documenté avec OpenAPI                  | proposée |
 | [0004](0004-service-data-simule.md)         | Service Data simulé avec Express et Compose          | proposée |
 
-L’[ADR-0002](0002-stack-et-responsabilites.md) propose React, TypeScript et Vite avec un appel direct au service FastAPI Data pour le MVP sans historique. Le socle React est installé, avec formulaire, affichage du résultat et simulation locale ; le contrat de `GET /health` et `POST /ask` avec région est défini avec Data et documenté dans `openapi.yaml`. Son implémentation distante, les statuts HTTP d’erreur et l’hébergement du catalogue restent à vérifier ou préciser.
+L’[ADR-0002](0002-stack-et-responsabilites.md) décrit le socle React/FastAPI envisagé et l’[ADR-0004](0004-service-data-simule.md) le mock Express existant. Le frontend et le mock utilisent toujours l’ancien `/ask`. L’[ADR-0003](0003-contrat-api-openapi.md) documente OpenAPI 0.4.1 pour `/ask`, avec contexte facultatif, validé avec Data le 2026-11-30 ; le code reste à adapter. Le statut proposé de l’ADR concerne la décision documentaire, distincte de cet accord sur le contrat. Voir [le document de transmission](../contrat-data.md).
 
 L'ADR reste au statut « proposée » tant que sa validation n'a pas été formalisée. La présence de composants dans le socle actuel ne vaut pas décision définitive de les conserver.
 

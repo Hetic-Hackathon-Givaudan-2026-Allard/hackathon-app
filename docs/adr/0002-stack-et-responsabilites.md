@@ -4,6 +4,8 @@
 - Date : 2026-11-12
 - Décideurs : Adrien ;
 
+> Mise à jour du 2026-11-30 : les mentions de `/ask` ci-dessous décrivent le socle historique. Le contrat OpenAPI 0.4.1, validé avec Data le 2026-11-30, conserve `/ask` avec un nouveau format et un contexte facultatif ; il n’est pas encore implémenté. Voir [ADR-0003](0003-contrat-api-openapi.md) et [le contrat à transmettre](../contrat-data.md). Le frontend et le mock restent inchangés. Une API applicative est envisagée mais n’est pas décidée par cette mise à jour.
+
 ## Contexte
 
 Le commercial choisit entre parfum et arôme, saisit le brief du client et règle cinq préférences de 0 à 10 : Gourmand, Premium, Naturel, Audace et Bien-être. Le résultat attendu est un produit existant dans le catalogue, un score de correspondance, son nom, sa description et les raisons de sa recommandation.
