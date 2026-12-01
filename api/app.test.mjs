@@ -209,3 +209,56 @@ test('interrompt une requête Data lente avec une erreur 504', async (t) => {
   assert.equal(response.status, 504);
   assert.equal((await response.json()).error.code, 'DATA_TIMEOUT');
 });
+
+test('sert React sans exposer les sources ni masquer les routes API', async (t) => {
+  const { mkdtemp, writeFile, mkdir, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const directory = await mkdtemp(join(tmpdir(), 'givaudan-web-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await mkdir(join(directory, 'assets'));
+  await writeFile(
+    join(directory, 'index.html'),
+    '<!doctype html><title>Givaudan</title>',
+  );
+  await writeFile(join(directory, 'assets', 'app.js'), 'console.log("React");');
+  const api = await serve(t, createApp({ staticDir: directory }));
+  const home = await globalThis.fetch(api.url);
+  assert.equal(home.status, 200);
+  assert.match(home.headers.get('content-type'), /text\/html/);
+  assert.match(await home.text(), /Givaudan/);
+  const asset = await globalThis.fetch(`${api.url}/assets/app.js`);
+  assert.equal(asset.status, 200);
+  assert.match(await asset.text(), /React/);
+  for (const path of [
+    '/assets/missing.js',
+    '/server.mjs',
+    '/.env',
+    '/unknown',
+  ]) {
+    assert.equal((await globalThis.fetch(`${api.url}${path}`)).status, 404);
+  }
+  assert.equal((await api.post({})).status, 422);
+  assert.deepEqual(await (await globalThis.fetch(`${api.url}/health`)).json(), {
+    status: 'ok',
+  });
+});
+
+test('reste disponible sans cible Data et retourne 503 à la soumission', async (t) => {
+  let calls = 0;
+  const api = await serve(
+    t,
+    createApp({
+      dataApiUrl: null,
+      fetchImpl: async () => {
+        calls++;
+        throw new Error();
+      },
+    }),
+  );
+  assert.equal((await globalThis.fetch(`${api.url}/health`)).status, 200);
+  const response = await api.post(input);
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error.code, 'SERVICE_UNAVAILABLE');
+  assert.equal(calls, 0);
+});

@@ -4,6 +4,8 @@
 - Depuis `/workspace`, `npm run dev` lance React/Vite sur le port 5173 ; `compose.yaml` lance par défaut `web`, `app-api` et `data-mock` ; `dev` est derrière le profil `dev`.
 - `web/src/App.tsx` affiche les espaces de navigation ; `web/src/components/app-sidebar.tsx` définit Nouveau Brief, Projets et Réglages, avec un appel Data depuis `web/src/pages/NewBriefPage.tsx`.
 
+- `docker compose -f compose.production.yaml up --build -d` teste la production sur 8080 avec mock identifié ; `docs/deploiement.md` décrit la publication manuelle Render.
+
 ## Règles
 
 - Exécuter `npm test`, `npm run lint`, `npm run format:check` et `npm run build` ; `.github/workflows/ci.yml` applique les mêmes contrôles après `npm ci`.
@@ -20,6 +22,8 @@
 - Suivre le modèle et le registre de `docs/adr/README.md` ; proposer un remplacement avant de modifier une décision acceptée.
 
 - `.env.example` configure `DATA_API_URL` et `DATA_API_TIMEOUT_MS` côté serveur ; `web/.env.example` configure `VITE_APP_API_URL` et le mode mock/real ; conserver le bandeau en simulation et ne placer aucun secret dans `VITE_*`.
+
+- `docs/adr/0006-deploiement-render.md` propose Express servant `web/dist/` ; `render.yaml` prépare le service gratuit sur `main` sans publier automatiquement depuis cette session.
 
 ## À ne pas faire
 

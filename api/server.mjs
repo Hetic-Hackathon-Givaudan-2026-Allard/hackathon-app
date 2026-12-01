@@ -1,10 +1,21 @@
 import console from 'node:console';
+import { fileURLToPath, URL } from 'node:url';
+import { accessSync } from 'node:fs';
 import process from 'node:process';
 import { createApp } from './app.mjs';
 
 const port = Number(process.env.PORT || 3000);
+const production = process.env.NODE_ENV === 'production';
+const staticDir = production
+  ? fileURLToPath(new URL('../web/dist/', import.meta.url))
+  : undefined;
+if (production) {
+  accessSync(`${staticDir}/index.html`);
+}
 const server = createApp({
-  dataApiUrl: process.env.DATA_API_URL || 'http://data-mock:8000',
+  staticDir,
+  dataApiUrl:
+    process.env.DATA_API_URL || (production ? null : 'http://data-mock:8000'),
   timeoutMs: Number(process.env.DATA_API_TIMEOUT_MS || 30_000),
   origins: (process.env.CORS_ORIGINS || 'http://localhost:5173')
     .split(',')

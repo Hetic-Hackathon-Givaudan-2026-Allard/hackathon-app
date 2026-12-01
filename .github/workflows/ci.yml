@@ -17,3 +17,23 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  production:
+    runs-on: ubuntu-latest
+    needs: qualite
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: docker build --target production -t givaudan-production .
+      - run: docker run -d --name givaudan-production -p 127.0.0.1:8080:3000 givaudan-production
+      - name: Attendre le démarrage
+        run: >-
+          curl --fail --silent --show-error
+          --retry 15 --retry-all-errors --retry-delay 1 --retry-max-time 60
+          --connect-timeout 2 --max-time 5
+          http://127.0.0.1:8080/health
+      - run: node scripts/check-production.mjs http://localhost:8080
+      - if: always()
+        run: docker logs givaudan-production

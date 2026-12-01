@@ -1,0 +1,51 @@
+# 0006. Nous préparons un service Render unique pour React et Express
+
+- Statut : proposée
+- Date : 2026-11-30
+- Décideurs : Adrien
+
+## Contexte
+
+Le frontend React et l’API Express fonctionnent localement avec un service Data distinct. La démonstration demande une URL HTTPS accessible sans la machine du développeur, avec un budget de 0 € pendant au moins un mois. Aucune URL publique Data n’est encore disponible. Ce changement prépare le dépôt ; la création du service Render sera effectuée par Adrien.
+
+## Options
+
+1. Render Free avec React distribué par Express : image Docker unique et budget en heures ; mise en veille et limites d’usage à accepter.
+2. Railway Free : déploiement d’un serveur possible, mais crédit de ressources à surveiller et risque d’épuisement avant l’échéance.
+3. Frontend statique séparé de l’API : interface indépendante du démarrage serveur ; deux configurations et des origines différentes à gérer.
+
+## Critères
+
+Comparaison vérifiée le **2026-11-30**. Les offres peuvent évoluer ; les notes sur 5 sont une appréciation pour ce projet, pas une mesure de performance.
+
+| Critère                                   | Poids | Render, service unique | Railway Free | Front séparé + API Render |
+| ----------------------------------------- | ----- | ---------------------- | ------------ | ------------------------- |
+| Prévisibilité du budget sur un mois       | 5     | 5                      | 2            | 5                         |
+| Simplicité de déploiement                 | 4     | 5                      | 5            | 3                         |
+| Réutilisation de Docker et de Node        | 3     | 5                      | 5            | 4                         |
+| Interface accessible sans réveil de l’API | 2     | 2                      | 2            | 5                         |
+| Total pondéré                             | 14    | 64                     | 49           | 59                        |
+
+Render fournit 750 heures gratuites par workspace et mois civil. Le service se met en veille après 15 minutes sans trafic et son réveil prend environ une minute ; trafic et builds restent limités. Les données écrites sur le disque local ne sont pas persistantes. Voir [Render Free](https://render.com/docs/free), consulté le 2026-11-30.
+
+Railway propose 1 $ de ressources par mois, avec un essai initial de 5 $ limité à 30 jours ; les crédits peuvent être épuisés avant cette durée. Voir [Railway Free](https://docs.railway.com/pricing/free-plan), consulté le 2026-11-30.
+
+## Décision
+
+Nous choisissons l’option 1 comme proposition parce qu’elle simplifie la configuration de cette application. Le code est préparé à la demande d’Adrien ; le statut proposé ne vaut pas validation formelle d’équipe.
+
+Express sert les fichiers de `web/dist/` et les routes `/ask` et `/health` sur le même port. React utilise une URL relative en production. Le dernier étage `production` du `Dockerfile` utilise Node 24 sur Debian slim, les seules dépendances serveur nécessaires et l’utilisateur `node`. Vite reste un outil de développement et de construction.
+
+`render.yaml` prépare un service gratuit avec Docker, région Frankfurt, branche `main`, santé `/health` et déploiement après succès des contrôles CI. Aucune création de compte ni publication n’est effectuée par cette modification. Les configurations suivent la [référence Blueprint](https://render.com/docs/blueprint-spec) et le [guide Docker](https://render.com/docs/docker), consultés le 2026-11-30.
+
+## Stratégie de déploiement
+
+La procédure est dans [docs/deploiement.md](../deploiement.md). Après revue et fusion sur `main`, Adrien crée le service et vérifie son URL HTTPS. `DATA_API_URL` sera ajouté côté serveur dès qu’une URL publique Data sera disponible ; sans cible, la page et `/health` fonctionnent mais `/ask` retourne une erreur 503 explicite. Aucun mock n’est publié automatiquement.
+
+La CI construit et teste l’image sans cible Data. `compose.production.yaml` vérifie localement le parcours complet avec un mock clairement identifié. Le retour à une version précédente s’effectue depuis les événements Render ; les déploiements automatiques doivent être désactivés pendant le retour arrière. Aucun tag d’évaluation n’est déplacé automatiquement.
+
+## Conséquences
+
+- Positives : une adresse HTTPS et un service pour l’interface et l’API ; appels sur la même origine ; image testable localement ; secrets conservés côté serveur.
+- Négatives, à accepter : démarrage à froid et quotas gratuits, absence de garantie de disponibilité ; aucune persistance locale ; recommandation publique non validable tant que Data n’a pas d’URL publique. Une machine Data avec ngrok reste une dépendance à cette machine.
+- À revoir si : les quotas sont dépassés, le réveil est incompatible avec la démonstration, une base devient nécessaire ou le service Data doit être rendu autonome via hébergement ou cache de réponses réelles.

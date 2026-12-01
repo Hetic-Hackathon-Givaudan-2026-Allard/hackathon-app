@@ -13,10 +13,13 @@ export function createApp({
   timeoutMs = 30_000,
   origins = ['http://localhost:5173'],
   fetchImpl = globalThis.fetch,
+  staticDir,
 } = {}) {
-  const upstream = new URL(dataApiUrl);
-  if (!['http:', 'https:'].includes(upstream.protocol))
-    throw new Error('DATA_API_URL doit être une URL HTTP(S).');
+  if (dataApiUrl) {
+    const upstream = new URL(dataApiUrl);
+    if (!['http:', 'https:'].includes(upstream.protocol))
+      throw new Error('DATA_API_URL doit être une URL HTTP(S).');
+  }
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1)
     throw new Error('DATA_API_TIMEOUT_MS doit être un entier positif.');
   const app = express();
@@ -37,6 +40,15 @@ export function createApp({
           field: issue.path.join('.'),
           message: issue.message,
         })),
+      );
+      return;
+    }
+    if (!dataApiUrl) {
+      failure(
+        res,
+        503,
+        'SERVICE_UNAVAILABLE',
+        'Le service de recommandation n’est pas encore configuré.',
       );
       return;
     }
@@ -132,6 +144,10 @@ export function createApp({
       res.off('close', cancel);
     }
   });
+  if (staticDir) {
+    // Seulement les fichiers publics du build React, jamais les sources ni les .env.
+    app.use(express.static(staticDir));
+  }
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);
     if (error.status === 413)
