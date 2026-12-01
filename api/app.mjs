@@ -14,7 +14,13 @@ export function createApp({
   origins = ['http://localhost:5173'],
   fetchImpl = globalThis.fetch,
   staticDir,
+  recommendationCache = null,
+  recommendationMode = 'direct',
 } = {}) {
+  if (!['cache', 'direct'].includes(recommendationMode))
+    throw new Error('RECOMMENDATION_MODE doit valoir cache ou direct.');
+  if (recommendationMode === 'cache' && !recommendationCache)
+    throw new Error('Un cache valide est requis en mode cache.');
   if (dataApiUrl) {
     const upstream = new URL(dataApiUrl);
     if (!['http:', 'https:'].includes(upstream.protocol))
@@ -28,6 +34,12 @@ export function createApp({
   app.use(express.json({ limit: '64kb' }));
   // Liveness uniquement : ne dépend pas du service Data.
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/examples', (_req, res) =>
+    res.json({
+      mode: recommendationMode,
+      examples: recommendationCache?.examples || [],
+    }),
+  );
   app.post('/ask', async (req, res) => {
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -41,6 +53,28 @@ export function createApp({
           message: issue.message,
         })),
       );
+      return;
+    }
+    if (recommendationMode === 'cache') {
+      const entry = recommendationCache.find(parsed.data);
+      if (entry) {
+        res.json({
+          ...entry.response,
+          provenance: {
+            source: 'cache',
+            generated_at: entry.generated_at,
+            versions: recommendationCache.versions,
+          },
+        });
+      } else {
+        res.json({
+          status: 'cache_miss',
+          recommendation: null,
+          message:
+            'Cette demande ne possède pas de recommandation préchargée. Choisissez un exemple ou rétablissez ses paramètres.',
+          examples: recommendationCache.examples,
+        });
+      }
       return;
     }
     if (!dataApiUrl) {
@@ -122,7 +156,13 @@ export function createApp({
         );
         return;
       }
-      res.json(result.data);
+      res.json({
+        ...result.data,
+        provenance: {
+          source: body.provenance?.source === 'mock' ? 'mock' : 'direct',
+          generated_at: new Date().toISOString(),
+        },
+      });
     } catch {
       if (res.destroyed) return;
       if (expired)

@@ -1,6 +1,59 @@
 import { z } from 'zod';
-import type { NewBriefForm } from '../schemas/new-brief';
+import { newBriefSchema, type NewBriefForm } from '../schemas/new-brief.ts';
 
+const exampleRequestSchema = z.object({
+  product_type: z.enum(['parfum', 'arome']),
+  brief: z.string().trim().min(1),
+  preferences: z.object({
+    gourmand: z.number().int().min(0).max(10),
+    premium: z.number().int().min(0).max(10),
+    naturel: z.number().int().min(0).max(10),
+    audace: z.number().int().min(0).max(10),
+    bien_etre: z.number().int().min(0).max(10),
+  }),
+  region: z
+    .enum([
+      'asia_pacific',
+      'europe',
+      'north_america',
+      'latin_america',
+      'middle_east_africa',
+    ])
+    .optional(),
+  product_category: z
+    .enum([
+      'fine_fragrance',
+      'body_hair_care',
+      'home_laundry',
+      'beverages',
+      'snacks_confectionery',
+      'dairy_desserts',
+      'plant_based_protein',
+      'wellness_supplements',
+    ])
+    .optional(),
+  client_type: z
+    .enum(['multinational', 'emerging_brand', 'regional_local'])
+    .optional(),
+});
+export const exampleSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  request: exampleRequestSchema,
+});
+export type RecommendationExample = z.infer<typeof exampleSchema>;
+const provenanceSchema = z.object({
+  source: z.enum(['cache', 'direct', 'mock']),
+  generated_at: z.iso.datetime(),
+  versions: z
+    .object({
+      engine: z.string(),
+      catalog: z.string(),
+      model: z.string().nullable(),
+      prompt: z.string().nullable(),
+    })
+    .optional(),
+});
 const productSchema = z.object({
   id: z.string(),
   product_type: z.enum(['parfum', 'arome']),
@@ -10,6 +63,7 @@ const productSchema = z.object({
 export const responseSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('success'),
+    provenance: provenanceSchema,
     recommendation: z.object({
       match_score: z.number().int().min(0).max(100),
       product: productSchema,
@@ -37,8 +91,15 @@ export const responseSchema = z.discriminatedUnion('status', [
   }),
   z.object({
     status: z.literal('no_match'),
+    provenance: provenanceSchema,
     recommendation: z.null(),
     message: z.string(),
+  }),
+  z.object({
+    status: z.literal('cache_miss'),
+    recommendation: z.null(),
+    message: z.string(),
+    examples: z.array(exampleSchema),
   }),
 ]);
 const errorSchema = z.object({
@@ -86,6 +147,39 @@ export function toAskRequest(form: NewBriefForm) {
       ? { client_type: clientTypeValues[form.clientType] }
       : {}),
   };
+}
+
+export function fromExample(example: RecommendationExample): NewBriefForm {
+  const request = example.request;
+  const label = (values: Record<string, string>, key?: string) =>
+    key ? Object.keys(values).find((name) => values[name] === key) || '' : '';
+  return newBriefSchema.parse({
+    productType: request.product_type,
+    brief: request.brief,
+    preferences: request.preferences,
+    clientName: '',
+    market: label(regionValues, request.region),
+    category: label(categoryValues, request.product_category),
+    clientType: label(clientTypeValues, request.client_type),
+  });
+}
+const examplesSchema = z.object({
+  mode: z.enum(['cache', 'direct']),
+  examples: z.array(exampleSchema),
+});
+export type RecommendationExamples = z.infer<typeof examplesSchema>;
+export async function loadExamples(options: {
+  baseUrl: string;
+  signal: AbortSignal;
+}): Promise<RecommendationExamples> {
+  const response = await fetch(
+    `${options.baseUrl.replace(/\/$/, '')}/examples`,
+    { signal: AbortSignal.any([options.signal, AbortSignal.timeout(10_000)]) },
+  );
+  if (!response.ok) throw new Error('Les exemples sont indisponibles.');
+  const result = examplesSchema.parse(await response.json());
+  result.examples.forEach(fromExample);
+  return result;
 }
 
 export async function requestRecommendation(

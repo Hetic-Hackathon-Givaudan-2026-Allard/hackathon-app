@@ -44,6 +44,10 @@ La procédure est dans [docs/deploiement.md](../deploiement.md). Après revue et
 
 La CI construit et teste l’image sans cible Data. `compose.production.yaml` vérifie localement le parcours complet avec un mock clairement identifié. Le retour à une version précédente s’effectue depuis les événements Render ; les déploiements automatiques doivent être désactivés pendant le retour arrière. Aucun tag d’évaluation n’est déplacé automatiquement.
 
+## Cache en production
+
+Mise à jour du 2026-12-01 : l’[ADR-0007](0007-cache-recommandations.md) propose et implémente le cache de résultats réels précalculés. L’image embarque le JSON ; `RECOMMENDATION_MODE=cache` ne fait aucun appel Data. `compose.production.yaml` lance désormais uniquement l’application. Les passages ci-dessus sur le raccordement Data décrivent le choix initial de ce déploiement, et non le besoin du mode cache. La relecture des dix cas par Data et Product reste à effectuer.
+
 ## Conséquences
 
 - Positives : une adresse HTTPS et un service pour l’interface et l’API ; appels sur la même origine ; image testable localement ; secrets conservés côté serveur.

@@ -16,7 +16,8 @@
     "prepare": "husky",
     "test": "npm run test --workspaces --if-present",
     "dev:mock": "npm run dev -w data-mock",
-    "dev:api": "npm run dev -w app-api"
+    "dev:api": "npm run dev -w app-api",
+    "cache:generate": "node scripts/generate-cache.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -15,7 +15,7 @@ const criterionLabels: Record<string, string> = {
 export function RecommendationResult({
   result,
 }: {
-  result: RecommendationResponse;
+  result: Exclude<RecommendationResponse, { status: 'cache_miss' }>;
 }) {
   if (result.status === 'no_match')
     return (
@@ -25,6 +25,7 @@ export function RecommendationResult({
         </CardHeader>
         <CardContent>
           <p>{result.message}</p>
+          <Provenance result={result} />
         </CardContent>
       </Card>
     );
@@ -34,6 +35,7 @@ export function RecommendationResult({
 
   return (
     <div className="space-y-7">
+      <Provenance result={result} />
       <section
         aria-label="Produit recommandé"
         className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-white p-5 sm:p-6"
@@ -171,5 +173,39 @@ export function RecommendationResult({
         </aside>
       )}
     </div>
+  );
+}
+
+function Provenance({
+  result,
+}: {
+  result: Exclude<RecommendationResponse, { status: 'cache_miss' }>;
+}) {
+  const provenance = result.provenance;
+  return (
+    <aside
+      role="note"
+      className="rounded-xl border bg-muted/40 p-3 text-sm text-muted-foreground"
+    >
+      <p className="font-medium text-foreground">
+        {provenance.source === 'cache'
+          ? 'Réponse précalculée · Cache'
+          : provenance.source === 'mock'
+            ? 'Simulation · Produit fictif'
+            : 'Réponse en direct du service Data'}
+      </p>
+      <p>
+        {provenance.source === 'cache' ? 'Précalculée le' : 'Reçue le'}{' '}
+        {new Date(provenance.generated_at).toLocaleString('fr-FR')}
+      </p>
+      {provenance.versions && (
+        <p>
+          {provenance.versions.model
+            ? `Modèle : ${provenance.versions.model}`
+            : 'Moteur de classement sans modèle d’IA.'}{' '}
+          Version du moteur : {provenance.versions.engine.slice(0, 12)}.
+        </p>
+      )}
+    </aside>
   );
 }

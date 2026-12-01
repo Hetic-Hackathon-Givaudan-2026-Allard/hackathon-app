@@ -37,3 +37,5 @@ Le frontend et le mock ont été adaptés avec leurs tests. Le mock ne calcule p
 - À revoir si : Data demande une autre structure, les règles métier évoluent ou une génération du contrat depuis le serveur devient la référence.
 
 Le relais applicatif de l’[ADR-0005](0005-api-applicative.md) ajoute les erreurs 413, 500, 502 et 504 dans OpenAPI 0.5.0 sans modifier les champs du contrat Data validé.
+
+L’[ADR-0007](0007-cache-recommandations.md) documente OpenAPI 0.6.0 : `/examples`, `provenance` et `cache_miss` sont des extensions applicatives ; les entrées du service Data restent inchangées.

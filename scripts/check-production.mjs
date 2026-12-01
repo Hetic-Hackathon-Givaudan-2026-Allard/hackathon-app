@@ -27,11 +27,24 @@ assert.ok(
 for (const path of ['/.env', '/api/server.mjs', '/assets/absent.js']) {
   assert.equal((await globalThis.fetch(`${baseUrl}${path}`)).status, 404);
 }
-const input = {
-  product_type: 'parfum',
-  brief: 'Un parfum chaleureux.',
-  preferences: { gourmand: 8, premium: 7, naturel: 5, audace: 9, bien_etre: 6 },
-};
+const examplesResponse = await globalThis.fetch(`${baseUrl}/examples`);
+assert.equal(examplesResponse.status, 200);
+const examples = await examplesResponse.json();
+const cached = examples.mode === 'cache';
+if (cached) assert.ok(examples.examples.length >= 10);
+const input = cached
+  ? examples.examples[0].request
+  : {
+      product_type: 'parfum',
+      brief: 'Un parfum chaleureux.',
+      preferences: {
+        gourmand: 8,
+        premium: 7,
+        naturel: 5,
+        audace: 9,
+        bien_etre: 6,
+      },
+    };
 async function post(body) {
   return globalThis.fetch(`${baseUrl}/ask`, {
     method: 'POST',
@@ -41,12 +54,31 @@ async function post(body) {
 }
 assert.equal((await post({})).status, 422);
 const response = await post(input);
-assert.equal(response.status, mock ? 200 : 503);
+assert.equal(response.status, cached || mock ? 200 : 503);
 const result = await response.json();
-assert.equal(
-  mock ? result.status : result.error.code,
-  mock ? 'success' : 'SERVICE_UNAVAILABLE',
-);
+if (cached) assert.ok(['success', 'no_match'].includes(result.status));
+else
+  assert.equal(
+    mock ? result.status : result.error.code,
+    mock ? 'success' : 'SERVICE_UNAVAILABLE',
+  );
+if (cached) {
+  assert.equal(result.provenance.source, 'cache');
+  assert.ok(result.provenance.versions.engine);
+  for (const example of examples.examples) {
+    const response = await post(example.request);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.ok(['success', 'no_match'].includes(body.status));
+    assert.equal(body.provenance.source, 'cache');
+  }
+  const miss = await post({
+    ...input,
+    brief: 'Une demande absente du cache de vérification.',
+  });
+  assert.equal(miss.status, 200);
+  assert.equal((await miss.json()).status, 'cache_miss');
+}
 if (mock) {
   assert.equal(result.recommendation.match_score, 85);
   for (const [brief, status, expected] of [
@@ -61,5 +93,5 @@ if (mock) {
   }
 }
 console.log(
-  `Image de production vérifiée : React, santé, validation et ${mock ? 'scénarios du mock' : 'absence de cible Data'}.`,
+  `Image de production vérifiée : React, santé, validation et ${cached ? 'réponses précalculées et saisie absente du cache' : mock ? 'scénarios du mock' : 'absence de cible Data'}.`,
 );

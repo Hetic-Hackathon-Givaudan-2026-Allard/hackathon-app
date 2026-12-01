@@ -1,8 +1,9 @@
 import console from 'node:console';
 import { fileURLToPath, URL } from 'node:url';
-import { accessSync } from 'node:fs';
+import { accessSync, existsSync } from 'node:fs';
 import process from 'node:process';
 import { createApp } from './app.mjs';
+import { loadCache } from './recommendation-cache.mjs';
 
 const port = Number(process.env.PORT || 3000);
 const production = process.env.NODE_ENV === 'production';
@@ -12,7 +13,15 @@ const staticDir = production
 if (production) {
   accessSync(`${staticDir}/index.html`);
 }
+const recommendationMode =
+  process.env.RECOMMENDATION_MODE || (production ? 'cache' : 'direct');
+const cachePath =
+  process.env.RECOMMENDATION_CACHE_PATH ||
+  fileURLToPath(new URL('cache/recommendations.json', import.meta.url));
+const recommendationCache = existsSync(cachePath) ? loadCache(cachePath) : null;
 const server = createApp({
+  recommendationMode,
+  recommendationCache,
   staticDir,
   dataApiUrl:
     process.env.DATA_API_URL || (production ? null : 'http://data-mock:8000'),

@@ -14,9 +14,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: VITE_DATA_API_MODE
-        value: real
       - key: DATA_API_TIMEOUT_MS
         value: '30000'
-      # Ajouter DATA_API_URL dans le dashboard lorsque Data dispose d’une URL publique.
-      # Sans cette variable, l’interface fonctionne mais /ask retourne 503.
+      - key: RECOMMENDATION_MODE
+        value: cache
+      # Aucun appel Data en production, même si DATA_API_URL a été défini auparavant.
