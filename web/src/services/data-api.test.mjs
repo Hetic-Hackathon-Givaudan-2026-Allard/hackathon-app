@@ -1,6 +1,13 @@
+import { URL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { requestRecommendation, toAskRequest } from './data-api.ts';
+import {
+  requestRecommendation,
+  toAskRequest,
+  fromExample,
+  loadExamples,
+} from './data-api.ts';
 
 const form = {
   productType: 'parfum',
@@ -19,6 +26,7 @@ const form = {
 };
 const result = {
   status: 'success',
+  provenance: { source: 'direct', generated_at: '2026-12-01T10:00:00Z' },
   recommendation: {
     match_score: 85,
     product: {
@@ -59,6 +67,7 @@ test('envoie uniquement le contrat Data et accepte une réponse valide', async (
 test('distingue absence de résultat, erreurs HTTP et réponses incompatibles', async (t) => {
   const noMatch = {
     status: 'no_match',
+    provenance: { source: 'direct', generated_at: '2026-12-01T10:00:00Z' },
     recommendation: null,
     message: 'Aucun produit.',
   };
@@ -114,4 +123,47 @@ test('omet le contexte non renseigné et garde le nom du client local', () => {
       preferences: form.preferences,
     },
   );
+});
+
+test('distingue un cache miss métier d’une absence de produit et conserve la provenance cache', async (t) => {
+  const cacheMiss = {
+    status: 'cache_miss',
+    recommendation: null,
+    message: 'Essayez un exemple.',
+    examples: [],
+  };
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () =>
+    globalThis.Response.json(cacheMiss),
+  );
+  assert.deepEqual(await requestRecommendation(form, options), cacheMiss);
+  const cached = {
+    ...result,
+    provenance: {
+      source: 'cache',
+      generated_at: '2026-12-01T10:00:00Z',
+      versions: { engine: 'v1', catalog: 'v1', model: null, prompt: null },
+    },
+  };
+  fetchMock.mock.mockImplementation(async () =>
+    globalThis.Response.json(cached),
+  );
+  assert.deepEqual(await requestRecommendation(form, options), cached);
+});
+
+test('chaque exemple préremplit tous les paramètres et efface le nom du client', async (t) => {
+  const { examples } = JSON.parse(
+    readFileSync(
+      new URL('../../../api/cache/cases.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  for (const example of examples) {
+    const filled = fromExample(example);
+    assert.equal(filled.clientName, '');
+    assert.deepEqual(toAskRequest(filled), example.request);
+  }
+  t.mock.method(globalThis, 'fetch', async () =>
+    globalThis.Response.json({ mode: 'cache', examples }),
+  );
+  assert.equal((await loadExamples(options)).examples.length, 10);
 });

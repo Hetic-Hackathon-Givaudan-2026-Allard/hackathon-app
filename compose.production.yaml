@@ -1,21 +1,15 @@
-# Test local du lancement de production ; les résultats sont explicitement simulés.
+# Test autonome de production : réponses réelles précalculées, sans service Data ni mock.
 name: hackathon-production
 services:
   app:
     build:
       context: .
       target: production
-      args:
-        VITE_DATA_API_MODE: mock
     environment:
       PORT: 3000
-      DATA_API_URL: http://data-mock:8000
-      DATA_API_TIMEOUT_MS: 30000
+      RECOMMENDATION_MODE: cache
     ports:
       - '127.0.0.1:${PRODUCTION_PORT:-8080}:3000'
-    depends_on:
-      data-mock:
-        condition: service_healthy
     healthcheck:
       test:
         [
@@ -23,21 +17,6 @@ services:
           'node',
           '-e',
           "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
-        ]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-  data-mock:
-    build:
-      context: .
-      target: data-mock
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'node',
-          '-e',
-          "fetch('http://localhost:8000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
         ]
       interval: 5s
       timeout: 3s

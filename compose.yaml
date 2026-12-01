@@ -7,7 +7,6 @@ services:
       target: frontend
     environment:
       VITE_APP_API_URL: ${VITE_APP_API_URL:-http://localhost:3000}
-      VITE_DATA_API_MODE: ${VITE_DATA_API_MODE:-mock}
     ports:
       - '127.0.0.1:${WEB_PORT:-5173}:5173'
     depends_on:
@@ -19,6 +18,7 @@ services:
       context: .
       target: app-api
     environment:
+      RECOMMENDATION_MODE: ${RECOMMENDATION_MODE:-direct}
       DATA_API_URL: ${DATA_API_URL:-http://data-mock:8000}
       DATA_API_TIMEOUT_MS: ${DATA_API_TIMEOUT_MS:-30000}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}

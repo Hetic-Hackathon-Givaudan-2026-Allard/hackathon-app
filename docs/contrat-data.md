@@ -1,6 +1,6 @@
 # Contrat de recommandation Data
 
-Contrat validé avec l’équipe Data le **2026-11-30**, avec le choix de **`POST /ask`** pour la recommandation. Les règles métier restant à préciser avec Data et Product sont listées en fin de document. Référence structurée : [openapi.yaml](../openapi.yaml), version **0.5.0** (inclut les erreurs propres au relais applicatif). Le frontend et le mock implémentent ce contrat ; la conformité du service Data reste à vérifier. Décision documentaire : [ADR-0003](adr/0003-contrat-api-openapi.md).
+Contrat validé avec l’équipe Data le **2026-11-30**, avec le choix de **`POST /ask`** pour la recommandation. Les règles métier restant à préciser avec Data et Product sont listées en fin de document. Référence structurée : [openapi.yaml](../openapi.yaml), version **0.6.0** (inclut les erreurs propres au relais applicatif). Le frontend et le mock implémentent ce contrat ; la conformité du service Data reste à vérifier. Décision documentaire : [ADR-0003](adr/0003-contrat-api-openapi.md).
 
 ## Requête : POST /ask
 
@@ -172,3 +172,7 @@ Le frontend appelle désormais l’API Express `api/`, qui relaie le même JSON 
 | 504  | `DATA_TIMEOUT`          | Délai Data dépassé                                         |
 
 Les erreurs utilisent la même enveloppe `error`, avec `details: []`. Une panne réseau retourne 503 `SERVICE_UNAVAILABLE`. Les erreurs conformes de Data 422/503 sont transmises ; les autres erreurs sont normalisées sans exposer leur corps brut. Le délai par défaut est de 30 secondes, configurable côté serveur.
+
+## Cache applicatif (version 0.6.0)
+
+Les champs d’entrée Data restent identiques. Express ajoute `provenance` aux réponses `success`/`no_match`, avec `source` (`cache`, `direct`, `mock`) et `generated_at`, ainsi que les versions pour le cache. En mode cache, une saisie inconnue retourne HTTP 200 `cache_miss`, `recommendation: null`, `message` et `examples` ; ce n’est pas un `no_match`. `GET /examples` expose le mode et les demandes connues. FastAPI n’a pas à implémenter ces extensions Express. Voir [le guide](cache-recommandations.md) et [OpenAPI](../openapi.yaml).

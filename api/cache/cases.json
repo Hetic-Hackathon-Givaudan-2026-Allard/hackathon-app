@@ -1,0 +1,179 @@
+{
+  "examples": [
+    {
+      "id": "parfum-fruite",
+      "label": "Parfum fruité naturel",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum avec des notes fruitées.",
+        "preferences": {
+          "gourmand": 5,
+          "premium": 3,
+          "naturel": 10,
+          "audace": 2,
+          "bien_etre": 8
+        },
+        "product_category": "fine_fragrance",
+        "region": "asia_pacific",
+        "client_type": "multinational"
+      }
+    },
+    {
+      "id": "parfum-boise",
+      "label": "Parfum boisé gourmand",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum chaleureux, boisé et gourmand.",
+        "preferences": {
+          "gourmand": 8,
+          "premium": 7,
+          "naturel": 5,
+          "audace": 9,
+          "bien_etre": 6
+        },
+        "product_category": "fine_fragrance",
+        "region": "europe",
+        "client_type": "emerging_brand"
+      }
+    },
+    {
+      "id": "parfum-soin",
+      "label": "Soin corps et cheveux",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum doux et floral pour un soin du corps et des cheveux.",
+        "preferences": {
+          "gourmand": 3,
+          "premium": 7,
+          "naturel": 8,
+          "audace": 2,
+          "bien_etre": 9
+        },
+        "product_category": "body_hair_care",
+        "region": "north_america",
+        "client_type": "regional_local"
+      }
+    },
+    {
+      "id": "parfum-maison",
+      "label": "Linge frais et maison",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Une senteur fraîche et propre pour le linge et la maison.",
+        "preferences": {
+          "gourmand": 0,
+          "premium": 4,
+          "naturel": 6,
+          "audace": 3,
+          "bien_etre": 7
+        },
+        "product_category": "home_laundry",
+        "region": "latin_america",
+        "client_type": "multinational"
+      }
+    },
+    {
+      "id": "parfum-audacieux",
+      "label": "Parfum premium audacieux",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum original, intense et épicé pour une collection premium.",
+        "preferences": {
+          "gourmand": 4,
+          "premium": 10,
+          "naturel": 3,
+          "audace": 10,
+          "bien_etre": 2
+        }
+      }
+    },
+    {
+      "id": "arome-boisson",
+      "label": "Boisson agrumes naturelle",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme naturel et frais aux agrumes pour une boisson pétillante.",
+        "preferences": {
+          "gourmand": 3,
+          "premium": 6,
+          "naturel": 10,
+          "audace": 6,
+          "bien_etre": 8
+        },
+        "product_category": "beverages",
+        "region": "europe",
+        "client_type": "emerging_brand"
+      }
+    },
+    {
+      "id": "arome-confiserie",
+      "label": "Confiserie fruitée",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme de fruits rouges gourmand pour une confiserie.",
+        "preferences": {
+          "gourmand": 10,
+          "premium": 5,
+          "naturel": 4,
+          "audace": 7,
+          "bien_etre": 3
+        },
+        "product_category": "snacks_confectionery",
+        "region": "asia_pacific",
+        "client_type": "multinational"
+      }
+    },
+    {
+      "id": "arome-dessert",
+      "label": "Dessert vanille gourmand",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme doux de vanille pour un dessert laitier gourmand.",
+        "preferences": {
+          "gourmand": 9,
+          "premium": 7,
+          "naturel": 6,
+          "audace": 2,
+          "bien_etre": 5
+        },
+        "product_category": "dairy_desserts",
+        "region": "north_america",
+        "client_type": "regional_local"
+      }
+    },
+    {
+      "id": "arome-vegetal",
+      "label": "Boisson végétale protéinée",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme équilibré et naturel pour une boisson végétale riche en protéines.",
+        "preferences": {
+          "gourmand": 4,
+          "premium": 6,
+          "naturel": 9,
+          "audace": 5,
+          "bien_etre": 8
+        },
+        "product_category": "plant_based_protein",
+        "region": "middle_east_africa",
+        "client_type": "emerging_brand"
+      }
+    },
+    {
+      "id": "arome-bienetre",
+      "label": "Arôme frais bien-être",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme frais, léger et naturel orienté bien-être.",
+        "preferences": {
+          "gourmand": 2,
+          "premium": 5,
+          "naturel": 9,
+          "audace": 4,
+          "bien_etre": 10
+        },
+        "product_category": "wellness_supplements"
+      }
+    }
+  ]
+}

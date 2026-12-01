@@ -1,10 +1,10 @@
 # HETIC — Hackathon Givaudan 2026
 
-Déploiement public : **à effectuer manuellement sur Render**. Guide : [docs/deploiement.md](docs/deploiement.md). Aucun service public ni URL Data publique n’est configuré par cette modification.
+Déploiement public : [givaudan-app.onrender.com](https://givaudan-app.onrender.com/). Le cache ajouté dans cette branche sera public après fusion et déploiement. Guide : [docs/deploiement.md](docs/deploiement.md). Aucune URL Data publique n’est nécessaire en mode cache.
 
 Application de recommandation de parfums et d’arômes à partir d’un brief client, de cinq préférences et d’une région. Le frontend React, TypeScript et Vite utilise shadcn/ui. Le service Data réel est développé avec FastAPI dans un dépôt distinct.
 
-Pour développer sans dépendre de la machine Data, `tools/data-mock/` expose un service Express autonome. Il ne contient ni IA ni catalogue réel : les produits sont fictifs et le score est fixé à 85 %. Le bandeau de l’interface identifie ce mode. Il n’y a ni authentification ni historique.
+Pour développer sans dépendre de la machine Data, `tools/data-mock/` expose un service Express autonome. Il ne contient ni IA ni catalogue réel : les produits sont fictifs et le score est fixé à 85 %. La provenance du résultat identifie cette simulation. Il n’y a ni authentification ni historique.
 
 ## Lancement complet avec Docker Compose
 
@@ -53,7 +53,7 @@ Si le port 5173 est déjà occupé et doit le rester, définir `WEB_PORT=5174` e
 
 ## Contrat validé et intégration Data
 
-Le [contrat OpenAPI 0.5.0](openapi.yaml) et le [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
+Le [contrat OpenAPI 0.6.0](openapi.yaml) et le [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
 
 **Le frontend et le mock implémentent ce contrat.** Le contexte est facultatif ; le mock valide les valeurs et la compatibilité catégorie/univers sans effectuer de recherche réelle. Les champs facultatifs fournis sont signalés comme non exploités dans les limites de la réponse simulée.
 
@@ -63,7 +63,7 @@ Le parcours est désormais **React → API applicative Express → mock ou FastA
 
 Copier `.env.example` vers `.env` à la racine pour configurer Compose. `VITE_APP_API_URL` désigne l’API applicative accessible depuis le navigateur (par défaut `http://localhost:3000`). `DATA_API_URL` est uniquement côté serveur (par défaut `http://data-mock:8000`). `DATA_API_TIMEOUT_MS` vaut 30000 par défaut ; conserver un délai inférieur aux 60 secondes du client web. `CORS_ORIGINS` autorise les origines du frontend sur l’API applicative. Aucun secret ne doit être placé dans `VITE_*`.
 
-Pour utiliser FastAPI local sur Mac après sa mise en conformité, définir `DATA_API_URL=http://host.docker.internal:8001`. Pour un service distant, utiliser son URL HTTPS. Redémarrer avec `docker compose up --build -d app-api`. Data n’a pas besoin d’autoriser le navigateur via CORS pour cet appel serveur à serveur. Le mode `VITE_DATA_API_MODE=real` enlève le bandeau de simulation : le modifier uniquement avec le changement réel de cible, puis reconstruire `web` ou redémarrer Vite.
+Pour utiliser FastAPI local sur Mac après sa mise en conformité, définir `DATA_API_URL=http://host.docker.internal:8001`. Pour un service distant, utiliser son URL HTTPS. Redémarrer avec `docker compose up --build -d app-api`. Data n’a pas besoin d’autoriser le navigateur via CORS pour cet appel serveur à serveur. La provenance affichée vient de la réponse API (`cache`, `direct`, `mock`), sans variable de build.
 
 Dans le Dev Container, le frontend utilise `web/.env.local` (voir `web/.env.example`) et se lance avec `npm run dev`. Après une modification de l’API, reconstruire `docker compose up --build -d app-api`, ou arrêter son conteneur et utiliser `DATA_API_URL=http://data-mock:8000 npm run dev:api` dans le Dev Container. Ne pas lancer deux processus sur le même port. Après une modification du mock : `docker compose up --build -d data-mock`.
 
@@ -114,10 +114,18 @@ La CI exécute ces contrôles après `npm ci`. Les tests couvrent le schéma du 
 
 L’image `production` du `Dockerfile` construit React et démarre Express seul pour l’interface, `/ask` et `/health`. Les appels frontend utilisent la même origine ; aucune adresse `localhost` n’est intégrée comme cible API dans ce build. Le développement conserve Vite et `compose.yaml`.
 
-Test autonome avec résultats fictifs identifiés :
+Test autonome avec recommandations réelles précalculées :
 
 ```shell
 docker compose -f compose.production.yaml up --build -d
 ```
 
 Ouvrir [http://localhost:8080](http://localhost:8080), puis arrêter avec `docker compose -f compose.production.yaml down`. Le [guide](docs/deploiement.md) décrit les tests, les variables Render, la création manuelle du service et le rollback. [ADR-0006](docs/adr/0006-deploiement-render.md) compare les hébergements. La CI vérifie l’image sans la publier.
+
+## Recommandations précalculées
+
+La production utilise désormais `RECOMMENDATION_MODE=cache` : aucun appel au service Data. Dix cas fictifs et leurs réponses réelles sont livrés dans `api/cache/`, avec versions, dates et clés SHA-256. Les cas restent **à relire par Data et Product**. Ils proviennent du moteur de classement actuel, sans modèle d’IA.
+
+Le frontend propose des exemples qui remplissent tout le formulaire. Le résultat affiche sa provenance ; une saisie inconnue invite à choisir un exemple et n’est pas présentée comme une absence de produit pertinent. En développement, `RECOMMENDATION_MODE=direct` conserve les appels au service configuré.
+
+Le [guide du cache](docs/cache-recommandations.md) décrit la génération locale (`npm run cache:generate -- --url http://host.docker.internal:8001` depuis le Dev Container), les relectures et le déploiement. La production locale sur 8080 ne lance plus de mock ; elle sert le cache embarqué. Dans Render, renseigner `RECOMMENDATION_MODE=cache` si le service a été créé manuellement. Aucun accès au compte Render ni déploiement n’est effectué depuis cette branche.

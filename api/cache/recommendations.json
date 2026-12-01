@@ -1,0 +1,539 @@
+{
+  "schema_version": 1,
+  "versions": {
+    "engine": "cf39d95240559724e59c604d55b097f4a9699e63",
+    "catalog": "sha256:059fc4bb77ca303e1cc4f0a842196b573b40f9b3cba687bfbc645374fe71814a",
+    "model": null,
+    "prompt": null
+  },
+  "generated_at": "2026-12-01T10:05:44.709Z",
+  "review": {
+    "data": "pending",
+    "product": "pending"
+  },
+  "entries": [
+    {
+      "id": "parfum-fruite",
+      "label": "Parfum fruité naturel",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum avec des notes fruitées.",
+        "region": "asia_pacific",
+        "product_category": "fine_fragrance",
+        "client_type": "multinational",
+        "preferences": {
+          "gourmand": 5,
+          "premium": 3,
+          "naturel": 10,
+          "audace": 2,
+          "bien_etre": 8
+        }
+      },
+      "key": "cff5f7aa5f21af0d1a7f41804601037926609ca91debcdc83065f006080ea751",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 64,
+          "product": {
+            "id": "P07",
+            "product_type": "parfum",
+            "name": "Herbier Calme",
+            "description": "Une bulle de calme parfumée qui accompagne les moments de pause."
+          },
+          "reasons": [
+            {
+              "criterion": "audace",
+              "explanation": "Pour le critère audace, le produit possède une note de 2/10 contre 2/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 5/10 contre 3/10 demandés par le client, soit un écart de 2 point(s)."
+            },
+            {
+              "criterion": "bien_etre",
+              "explanation": "Pour le critère bien_etre, le produit possède une note de 10/10 contre 8/10 demandés par le client, soit un écart de 2 point(s)."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.668Z"
+    },
+    {
+      "id": "parfum-boise",
+      "label": "Parfum boisé gourmand",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum chaleureux, boisé et gourmand.",
+        "region": "europe",
+        "product_category": "fine_fragrance",
+        "client_type": "emerging_brand",
+        "preferences": {
+          "gourmand": 8,
+          "premium": 7,
+          "naturel": 5,
+          "audace": 9,
+          "bien_etre": 6
+        }
+      },
+      "key": "90839aa26b0284817099ed845eccbd9fc7641e8bb3108117b50b5729238695b5",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 69,
+          "product": {
+            "id": "P01",
+            "product_type": "parfum",
+            "name": "Velours Tonka",
+            "description": "Un cocon lacté et vanillé, dense sans être sucré, pensé pour la saison des fêtes."
+          },
+          "reasons": [
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 9/10 contre 8/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "naturel",
+              "explanation": "Pour le critère naturel, le produit possède une note de 4/10 contre 5/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "bien_etre",
+              "explanation": "Pour le critère bien_etre, le produit possède une note de 5/10 contre 6/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "brief",
+              "explanation": "Les informations du catalogue et le brief contiennent les termes communs suivants : gourmand."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.676Z"
+    },
+    {
+      "id": "parfum-soin",
+      "label": "Soin corps et cheveux",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum doux et floral pour un soin du corps et des cheveux.",
+        "region": "north_america",
+        "product_category": "body_hair_care",
+        "client_type": "regional_local",
+        "preferences": {
+          "gourmand": 3,
+          "premium": 7,
+          "naturel": 8,
+          "audace": 2,
+          "bien_etre": 9
+        }
+      },
+      "key": "bdef88a5359474cb68126b6ef0d5afac08aef305850a780ded40ea1f96f3b63f",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 74,
+          "product": {
+            "id": "P09",
+            "product_type": "parfum",
+            "name": "Thé de Sakura",
+            "description": "Un floral-thé délicat, inspiré des rituels du quotidien en Asie."
+          },
+          "reasons": [
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 3/10 contre 3/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 6/10 contre 7/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "naturel",
+              "explanation": "Pour le critère naturel, le produit possède une note de 7/10 contre 8/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "brief",
+              "explanation": "Les informations du catalogue et le brief contiennent les termes communs suivants : floral."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.681Z"
+    },
+    {
+      "id": "parfum-maison",
+      "label": "Linge frais et maison",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Une senteur fraîche et propre pour le linge et la maison.",
+        "region": "latin_america",
+        "product_category": "home_laundry",
+        "client_type": "multinational",
+        "preferences": {
+          "gourmand": 0,
+          "premium": 4,
+          "naturel": 6,
+          "audace": 3,
+          "bien_etre": 7
+        }
+      },
+      "key": "257c00ec1d74309bfce29f2ffe35bf6a100115c35b1283f07a91d4105a942c42",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 78,
+          "product": {
+            "id": "P10",
+            "product_type": "parfum",
+            "name": "Coton Blanc",
+            "description": "Le propre rassurant, doux comme du linge sorti du séchoir."
+          },
+          "reasons": [
+            {
+              "criterion": "bien_etre",
+              "explanation": "Pour le critère bien_etre, le produit possède une note de 7/10 contre 7/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 3/10 contre 4/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "naturel",
+              "explanation": "Pour le critère naturel, le produit possède une note de 5/10 contre 6/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "brief",
+              "explanation": "Les informations du catalogue et le brief contiennent les termes communs suivants : linge, propre."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.685Z"
+    },
+    {
+      "id": "parfum-audacieux",
+      "label": "Parfum premium audacieux",
+      "request": {
+        "product_type": "parfum",
+        "brief": "Un parfum original, intense et épicé pour une collection premium.",
+        "preferences": {
+          "gourmand": 4,
+          "premium": 10,
+          "naturel": 3,
+          "audace": 10,
+          "bien_etre": 2
+        }
+      },
+      "key": "cef741a55d958a8278b61c1fa3010eda12a29bfa4d211cfd10050674bae6e3bb",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 70,
+          "product": {
+            "id": "P12",
+            "product_type": "parfum",
+            "name": "Cuir Iris",
+            "description": "Un cuir souple et enveloppant, audacieux sans agressivité."
+          },
+          "reasons": [
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 5/10 contre 4/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 9/10 contre 10/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "naturel",
+              "explanation": "Pour le critère naturel, le produit possède une note de 4/10 contre 3/10 demandés par le client, soit un écart de 1 point(s)."
+            }
+          ],
+          "limitations": []
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.690Z"
+    },
+    {
+      "id": "arome-boisson",
+      "label": "Boisson agrumes naturelle",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme naturel et frais aux agrumes pour une boisson pétillante.",
+        "region": "europe",
+        "product_category": "beverages",
+        "client_type": "emerging_brand",
+        "preferences": {
+          "gourmand": 3,
+          "premium": 6,
+          "naturel": 10,
+          "audace": 6,
+          "bien_etre": 8
+        }
+      },
+      "key": "f3af34636a11a8f7c37fc5001bb7710e3bee8507e888e00a3d38402704433b0a",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 75,
+          "product": {
+            "id": "A01",
+            "product_type": "arome",
+            "name": "Yuzu Hibiscus Fusion",
+            "description": "Une boisson désaltérante qui surprend sans dérouter."
+          },
+          "reasons": [
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 3/10 contre 3/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "audace",
+              "explanation": "Pour le critère audace, le produit possède une note de 6/10 contre 6/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 5/10 contre 6/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "brief",
+              "explanation": "Les informations du catalogue et le brief contiennent les termes communs suivants : boisson."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.694Z"
+    },
+    {
+      "id": "arome-confiserie",
+      "label": "Confiserie fruitée",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme de fruits rouges gourmand pour une confiserie.",
+        "region": "asia_pacific",
+        "product_category": "snacks_confectionery",
+        "client_type": "multinational",
+        "preferences": {
+          "gourmand": 10,
+          "premium": 5,
+          "naturel": 4,
+          "audace": 7,
+          "bien_etre": 3
+        }
+      },
+      "key": "65e8ec641d1fddb51a52aa74381a7f8a4d5a1b4d15c4712aec292661bd8a258a",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 72,
+          "product": {
+            "id": "A02",
+            "product_type": "arome",
+            "name": "Cacao Salin",
+            "description": "Un plaisir adulte, intense et premium, qui se partage."
+          },
+          "reasons": [
+            {
+              "criterion": "audace",
+              "explanation": "Pour le critère audace, le produit possède une note de 7/10 contre 7/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 9/10 contre 10/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "naturel",
+              "explanation": "Pour le critère naturel, le produit possède une note de 5/10 contre 4/10 demandés par le client, soit un écart de 1 point(s)."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.698Z"
+    },
+    {
+      "id": "arome-dessert",
+      "label": "Dessert vanille gourmand",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme doux de vanille pour un dessert laitier gourmand.",
+        "region": "north_america",
+        "product_category": "dairy_desserts",
+        "client_type": "regional_local",
+        "preferences": {
+          "gourmand": 9,
+          "premium": 7,
+          "naturel": 6,
+          "audace": 2,
+          "bien_etre": 5
+        }
+      },
+      "key": "88fadb7edce4337340000d6723149ed1842d7ef863d783a74a52d7e9f74ea79e",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 71,
+          "product": {
+            "id": "A11",
+            "product_type": "arome",
+            "name": "Miel Thym Doux",
+            "description": "Une douceur naturelle et authentique, simple à comprendre pour le consommateur."
+          },
+          "reasons": [
+            {
+              "criterion": "audace",
+              "explanation": "Pour le critère audace, le produit possède une note de 3/10 contre 2/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "bien_etre",
+              "explanation": "Pour le critère bien_etre, le produit possède une note de 6/10 contre 5/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 5/10 contre 7/10 demandés par le client, soit un écart de 2 point(s)."
+            },
+            {
+              "criterion": "brief",
+              "explanation": "Les informations du catalogue et le brief contiennent les termes communs suivants : dessert, doux."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.701Z"
+    },
+    {
+      "id": "arome-vegetal",
+      "label": "Boisson végétale protéinée",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme équilibré et naturel pour une boisson végétale riche en protéines.",
+        "region": "middle_east_africa",
+        "product_category": "plant_based_protein",
+        "client_type": "emerging_brand",
+        "preferences": {
+          "gourmand": 4,
+          "premium": 6,
+          "naturel": 9,
+          "audace": 5,
+          "bien_etre": 8
+        }
+      },
+      "key": "9a56059214e69c30c0762ec2f0b2257a08c691b859e531ae9e227db9d488420f",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 77,
+          "product": {
+            "id": "A10",
+            "product_type": "arome",
+            "name": "Matcha Latte Léger",
+            "description": "Un rituel doux et énergisant, moins sucré, pour toute la journée."
+          },
+          "reasons": [
+            {
+              "criterion": "bien_etre",
+              "explanation": "Pour le critère bien_etre, le produit possède une note de 8/10 contre 8/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 5/10 contre 4/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 5/10 contre 6/10 demandés par le client, soit un écart de 1 point(s)."
+            },
+            {
+              "criterion": "brief",
+              "explanation": "Les informations du catalogue et le brief contiennent les termes communs suivants : boisson, vegetale."
+            }
+          ],
+          "limitations": [
+            "La région renseignée n’est pas exploitée par cette version du moteur.",
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.",
+            "Le type de client renseigné n’est pas exploité par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.705Z"
+    },
+    {
+      "id": "arome-bienetre",
+      "label": "Arôme frais bien-être",
+      "request": {
+        "product_type": "arome",
+        "brief": "Un arôme frais, léger et naturel orienté bien-être.",
+        "product_category": "wellness_supplements",
+        "preferences": {
+          "gourmand": 2,
+          "premium": 5,
+          "naturel": 9,
+          "audace": 4,
+          "bien_etre": 10
+        }
+      },
+      "key": "b294d5a3af66119bc6a287c1af5340e1e0a9092d95e93830c3f6c4ac69ae458f",
+      "response": {
+        "status": "success",
+        "recommendation": {
+          "match_score": 74,
+          "product": {
+            "id": "A06",
+            "product_type": "arome",
+            "name": "Gingembre Curcuma Vital",
+            "description": "Un geste santé quotidien, avec une saveur qu’on a envie de retrouver."
+          },
+          "reasons": [
+            {
+              "criterion": "gourmand",
+              "explanation": "Pour le critère gourmand, le produit possède une note de 2/10 contre 2/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "bien_etre",
+              "explanation": "Pour le critère bien_etre, le produit possède une note de 10/10 contre 10/10 demandés par le client, soit un écart de 0 point(s)."
+            },
+            {
+              "criterion": "premium",
+              "explanation": "Pour le critère premium, le produit possède une note de 4/10 contre 5/10 demandés par le client, soit un écart de 1 point(s)."
+            }
+          ],
+          "limitations": [
+            "La catégorie de produit renseignée n’est pas exploitée par cette version du moteur."
+          ]
+        }
+      },
+      "generated_at": "2026-12-01T10:05:44.709Z"
+    }
+  ]
+}

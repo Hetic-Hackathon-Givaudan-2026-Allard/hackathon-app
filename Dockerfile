@@ -23,8 +23,6 @@ CMD ["npm", "run", "start", "-w", "app-api"]
 
 # Build web : l’API est appelée sur la même origine en production.
 FROM dependencies AS web-build
-ARG VITE_DATA_API_MODE=real
-ENV VITE_DATA_API_MODE=$VITE_DATA_API_MODE
 RUN npm run build -w web
 
 # Dépendances serveur seules, depuis le même lockfile.
@@ -41,7 +39,8 @@ WORKDIR /workspace
 ENV NODE_ENV=production
 ENV PORT=3000
 COPY --from=production-dependencies /workspace/node_modules ./node_modules
-COPY api/package.json api/app.mjs api/server.mjs api/contract.mjs ./api/
+COPY api/package.json api/app.mjs api/server.mjs api/contract.mjs api/recommendation-cache.mjs ./api/
+COPY api/cache/recommendations.json ./api/cache/recommendations.json
 COPY --from=web-build /workspace/web/dist ./web/dist
 USER node
 EXPOSE 3000
