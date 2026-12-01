@@ -1,5 +1,7 @@
 # HETIC — Hackathon Givaudan 2026
 
+Déploiement public : **à effectuer manuellement sur Render**. Guide : [docs/deploiement.md](docs/deploiement.md). Aucun service public ni URL Data publique n’est configuré par cette modification.
+
 Application de recommandation de parfums et d’arômes à partir d’un brief client, de cinq préférences et d’une région. Le frontend React, TypeScript et Vite utilise shadcn/ui. Le service Data réel est développé avec FastAPI dans un dépôt distinct.
 
 Pour développer sans dépendre de la machine Data, `tools/data-mock/` expose un service Express autonome. Il ne contient ni IA ni catalogue réel : les produits sont fictifs et le score est fixé à 85 %. Le bandeau de l’interface identifie ce mode. Il n’y a ni authentification ni historique.
@@ -107,3 +109,15 @@ npm run build
 ```
 
 La CI exécute ces contrôles après `npm ci`. Les tests couvrent le schéma du formulaire, le client HTTP et le contrat du mock (santé, parfum/arôme, absence de résultat, validation et CORS). Le build vérifie TypeScript et construit Vite ; il ne valide pas la qualité de l’IA. `npm run format` corrige la mise en forme.
+
+## Préparation de production
+
+L’image `production` du `Dockerfile` construit React et démarre Express seul pour l’interface, `/ask` et `/health`. Les appels frontend utilisent la même origine ; aucune adresse `localhost` n’est intégrée comme cible API dans ce build. Le développement conserve Vite et `compose.yaml`.
+
+Test autonome avec résultats fictifs identifiés :
+
+```shell
+docker compose -f compose.production.yaml up --build -d
+```
+
+Ouvrir [http://localhost:8080](http://localhost:8080), puis arrêter avec `docker compose -f compose.production.yaml down`. Le [guide](docs/deploiement.md) décrit les tests, les variables Render, la création manuelle du service et le rollback. [ADR-0006](docs/adr/0006-deploiement-render.md) compare les hébergements. La CI vérifie l’image sans la publier.

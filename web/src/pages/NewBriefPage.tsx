@@ -58,7 +58,9 @@ function initialForm(): NewBriefForm {
   };
 }
 
-const apiUrl = import.meta.env.VITE_APP_API_URL || 'http://localhost:3000';
+const apiUrl = import.meta.env.DEV
+  ? import.meta.env.VITE_APP_API_URL || 'http://localhost:3000'
+  : '';
 const mockMode = import.meta.env.VITE_DATA_API_MODE !== 'real';
 
 const pillClass =

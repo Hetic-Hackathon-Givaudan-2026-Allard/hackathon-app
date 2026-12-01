@@ -1,0 +1,22 @@
+# Configuration à utiliser soi-même dans Render après publication du code sur main.
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: givaudan-app
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VITE_DATA_API_MODE
+        value: real
+      - key: DATA_API_TIMEOUT_MS
+        value: '30000'
+      # Ajouter DATA_API_URL dans le dashboard lorsque Data dispose d’une URL publique.
+      # Sans cette variable, l’interface fonctionne mais /ask retourne 503.
