@@ -1,4 +1,4 @@
-import { FolderOpen, Settings2, SquarePen } from 'lucide-react';
+import { FolderOpen, Info, SquarePen } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -15,14 +15,14 @@ import {
 const pages = [
   { id: 'brief', label: 'Nouveau Brief', icon: SquarePen },
   { id: 'projects', label: 'Projets', icon: FolderOpen },
-  { id: 'settings', label: 'Réglages', icon: Settings2 },
+  { id: 'information', label: 'Informations', icon: Info },
 ] as const;
 
 export type Page = (typeof pages)[number]['id'];
 export const pageTitles: Record<Page, string> = {
   brief: 'Nouveau Brief',
   projects: 'Projets',
-  settings: 'Réglages',
+  information: 'Informations',
 };
 
 export function AppSidebar({
@@ -74,7 +74,7 @@ export function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t">
-        <nav aria-label="Réglages de l’application">
+        <nav aria-label="Informations sur l’application">
           <SidebarMenu>{item(pages[2])}</SidebarMenu>
         </nav>
       </SidebarFooter>

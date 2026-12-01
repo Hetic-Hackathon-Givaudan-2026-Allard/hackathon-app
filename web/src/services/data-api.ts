@@ -60,35 +60,37 @@ const productSchema = z.object({
   name: z.string(),
   description: z.string(),
 });
-export const responseSchema = z.discriminatedUnion('status', [
-  z.object({
-    status: z.literal('success'),
-    provenance: provenanceSchema,
-    recommendation: z.object({
-      match_score: z.number().int().min(0).max(100),
-      product: productSchema,
-      reasons: z
-        .array(
-          z.object({
-            criterion: z.enum([
-              'brief',
-              'product_type',
-              'gourmand',
-              'premium',
-              'naturel',
-              'audace',
-              'bien_etre',
-              'region',
-              'product_category',
-              'client_type',
-            ]),
-            explanation: z.string(),
-          }),
-        )
-        .min(1),
-      limitations: z.array(z.string()),
-    }),
+export const successResponseSchema = z.object({
+  status: z.literal('success'),
+  provenance: provenanceSchema,
+  recommendation: z.object({
+    match_score: z.number().int().min(0).max(100),
+    product: productSchema,
+    reasons: z
+      .array(
+        z.object({
+          criterion: z.enum([
+            'brief',
+            'product_type',
+            'gourmand',
+            'premium',
+            'naturel',
+            'audace',
+            'bien_etre',
+            'region',
+            'product_category',
+            'client_type',
+          ]),
+          explanation: z.string(),
+        }),
+      )
+      .min(1),
+    limitations: z.array(z.string()),
   }),
+});
+export type SuccessfulRecommendation = z.infer<typeof successResponseSchema>;
+export const responseSchema = z.discriminatedUnion('status', [
+  successResponseSchema,
   z.object({
     status: z.literal('no_match'),
     provenance: provenanceSchema,
