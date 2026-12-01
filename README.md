@@ -1,0 +1,123 @@
+# HETIC — Hackathon Givaudan 2026
+
+Déploiement public : **à effectuer manuellement sur Render**. Guide : [docs/deploiement.md](docs/deploiement.md). Aucun service public ni URL Data publique n’est configuré par cette modification.
+
+Application de recommandation de parfums et d’arômes à partir d’un brief client, de cinq préférences et d’une région. Le frontend React, TypeScript et Vite utilise shadcn/ui. Le service Data réel est développé avec FastAPI dans un dépôt distinct.
+
+Pour développer sans dépendre de la machine Data, `tools/data-mock/` expose un service Express autonome. Il ne contient ni IA ni catalogue réel : les produits sont fictifs et le score est fixé à 85 %. Le bandeau de l’interface identifie ce mode. Il n’y a ni authentification ni historique.
+
+## Lancement complet avec Docker Compose
+
+Prérequis : Git, accès au dépôt et Docker Desktop démarré, ou Docker Engine avec Compose v2 sous Linux. VS Code, Node.js et Ollama ne sont pas nécessaires pour ce parcours.
+
+```shell
+git clone https://github.com/Hetic-Hackathon-Givaudan-2026-Allard/hackathon-app.git
+cd hackathon-app
+docker compose up
+```
+
+Compose construit les images si nécessaire et lance `data-mock`, `app-api` et `web`. Le frontend attend la santé de l’API applicative. Ouvrir [http://localhost:5173](http://localhost:5173). La santé de l’API applicative est accessible sur [http://localhost:3000/health](http://localhost:3000/health). La santé du mock est accessible sur [http://localhost:8000/health](http://localhost:8000/health). Les ports sont publiés uniquement sur la machine locale.
+
+Après modification du code ou des dépendances, reconstruire avec `docker compose up --build`. Ce lancement utilise les sources copiées dans l’image ; utiliser le Dev Container ci-dessous pour le rechargement automatique pendant le développement.
+
+Remplir les champs obligatoires du formulaire puis cliquer sur **Trouver le meilleur Produit**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès ouvre une modale avec le nom, la description, le score, les raisons et les limites ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Seuls le type de produit, le brief et les cinq notes sont obligatoires. Le marché, la catégorie et le type de client sont facultatifs et envoyés uniquement lorsqu’ils sont renseignés, avec les valeurs techniques du contrat. Le nom du client reste local. Les sélecteurs proposent une option « Non précisé » et le type de client peut être désélectionné.
+
+Scénarios de démonstration (remplacer uniquement le brief, en gardant les autres champs renseignés) :
+
+| Brief             | Résultat                                                              |
+| ----------------- | --------------------------------------------------------------------- |
+| Texte libre       | Produit fictif correspondant au type parfum/arôme, score fixe de 85 % |
+| `[sans-resultat]` | HTTP 200, `no_match` et message d’absence de correspondance           |
+| `[erreur]`        | HTTP 503, erreur simulée affichée en toast                            |
+| `[lent]`          | Succès après environ 3 secondes pour observer le loader               |
+
+Le mock attend environ 600 ms par défaut pour rendre le chargement visible ; `[lent]` attend environ 3 secondes. Remplir les autres champs obligatoires pour chacun de ces scénarios.
+
+Effacer réinitialise le formulaire, et annule la requête en cours. Une modification pendant la recherche annule aussi la requête pour ne pas afficher un résultat correspondant à d’anciens critères. Les valeurs initiales des sliders sont 5 ; les entiers de 0 à 10 sont acceptés.
+
+Arrêter avec `Ctrl+C` puis `docker compose down`. Les anciens fichiers `db/data/` et `api/.env`, s’ils existent, ne sont ni utilisés ni effacés.
+
+## Développer dans VS Code
+
+Installer VS Code et Dev Containers. Ouvrir le dossier puis lancer **Dev Containers: Reopen in Container**, ou **Dev Containers: Rebuild Container** si un ancien conteneur existe.
+
+La configuration démarre `dev`, `app-api` et `data-mock`, puis installe les dépendances avec `npm ci`. Dans le terminal du conteneur, depuis `/workspace` :
+
+```shell
+npm run dev
+```
+
+Ouvrir le port 5173 transféré par VS Code. Arrêter préalablement le service Compose `web` s’il occupe déjà ce port (`docker compose stop web`). L’API applicative reste disponible sur le port 3000 et le mock sur le port 8000. Les sources du frontend sont montées ; Vite recharge les modifications. Après une modification du mock, reconstruire son image avec `docker compose up --build -d data-mock`, ou utiliser `npm run dev:mock` après avoir arrêté son conteneur.
+
+Si le port 5173 est déjà occupé et doit le rester, définir `WEB_PORT=5174` et `CORS_ORIGINS=http://localhost:5174` dans le fichier `.env` racine avant de lancer Compose ; ouvrir alors le port 5174.
+
+## Contrat validé et intégration Data
+
+Le [contrat OpenAPI 0.5.0](openapi.yaml) et le [contrat à transmettre aux Data](docs/contrat-data.md) décrivent la cible `POST /ask` : univers, brief et cinq notes obligatoires ; région, catégorie et type de client facultatifs. Le nom du client reste côté applicatif.
+
+**Le frontend et le mock implémentent ce contrat.** Le contexte est facultatif ; le mock valide les valeurs et la compatibilité catégorie/univers sans effectuer de recherche réelle. Les champs facultatifs fournis sont signalés comme non exploités dans les limites de la réponse simulée.
+
+La version Data examinée avant cet accord exposait `/recommend` avec `univers`, `bienetre` et une liste `recommendations`, et `/ask` pour la recherche documentaire. Le raccordement réel reste à vérifier après adaptation de leur service au contrat validé. L’API applicative est décrite par l’[ADR-0005](docs/adr/0005-api-applicative.md).
+
+Le parcours est désormais **React → API applicative Express → mock ou FastAPI**. Le frontend n’appelle plus directement Data. L’API applicative dans `api/` est distincte du mock et n’ajoute ni stockage ni authentification.
+
+Copier `.env.example` vers `.env` à la racine pour configurer Compose. `VITE_APP_API_URL` désigne l’API applicative accessible depuis le navigateur (par défaut `http://localhost:3000`). `DATA_API_URL` est uniquement côté serveur (par défaut `http://data-mock:8000`). `DATA_API_TIMEOUT_MS` vaut 30000 par défaut ; conserver un délai inférieur aux 60 secondes du client web. `CORS_ORIGINS` autorise les origines du frontend sur l’API applicative. Aucun secret ne doit être placé dans `VITE_*`.
+
+Pour utiliser FastAPI local sur Mac après sa mise en conformité, définir `DATA_API_URL=http://host.docker.internal:8001`. Pour un service distant, utiliser son URL HTTPS. Redémarrer avec `docker compose up --build -d app-api`. Data n’a pas besoin d’autoriser le navigateur via CORS pour cet appel serveur à serveur. Le mode `VITE_DATA_API_MODE=real` enlève le bandeau de simulation : le modifier uniquement avec le changement réel de cible, puis reconstruire `web` ou redémarrer Vite.
+
+Dans le Dev Container, le frontend utilise `web/.env.local` (voir `web/.env.example`) et se lance avec `npm run dev`. Après une modification de l’API, reconstruire `docker compose up --build -d app-api`, ou arrêter son conteneur et utiliser `DATA_API_URL=http://data-mock:8000 npm run dev:api` dans le Dev Container. Ne pas lancer deux processus sur le même port. Après une modification du mock : `docker compose up --build -d data-mock`.
+
+L’API valide les entrées avant tout appel distant, limite le corps à 64 Kio, vérifie la réponse et l’univers du produit, puis relaie `success`, `no_match` et les erreurs Data conformes 422/503. Elle retourne 503 si Data est inaccessible, 504 en cas de délai dépassé et 502 en cas de réponse incompatible. Les détails techniques des exceptions ne sont pas exposés. `GET /health` vérifie uniquement que l’API répond, sans tester la disponibilité de Data.
+
+Les scénarios `[sans-resultat]`, `[erreur]` et `[lent]` passent par le relais. Pour tester le délai dépassé avec `[lent]`, définir temporairement `DATA_API_TIMEOUT_MS=1000` puis redémarrer `app-api` ; rétablir 30000 après le test. Les schémas de `api/contract.mjs`, du mock et du client web sont maintenus manuellement avec `openapi.yaml`.
+
+## Composants shadcn/ui
+
+shadcn/ui est configuré dans `web/` avec Tailwind CSS et l’alias `@/` vers `web/src/`, selon le [guide officiel Vite](https://ui.shadcn.com/docs/installation/vite). Les composants sont ajoutés comme fichiers source dans le projet, pas comme un service Docker.
+
+Depuis le terminal du Dev Container, à la racine du dépôt, ajouter uniquement les composants nécessaires, par exemple :
+
+```shell
+npx shadcn@latest add button -c web
+```
+
+La configuration se trouve dans `web/components.json`, les styles dans `web/src/index.css` et l’utilitaire `cn` dans `web/src/lib/utils.ts`. `npm ci` installe les dépendances au prochain démarrage du Dev Container ; aucun service supplémentaire n’est requis.
+
+## Structure et décisions
+
+| Chemin                                         | Rôle                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------- |
+| `web/src/pages/NewBriefPage.tsx`               | Formulaire, validation, envoi et états de la requête       |
+| `web/src/schemas/new-brief.ts`                 | Validation Zod du formulaire                               |
+| `web/src/services/data-api.ts`                 | Conversion vers le contrat Data et validation des réponses |
+| `web/src/components/recommendation-result.tsx` | Produit recommandé ou absence de résultat                  |
+| `api/`                                         | API applicative, validation et relais HTTP vers Data       |
+| `tools/data-mock/app.mjs`                      | Routes Express et données simulées                         |
+| `Dockerfile`, `compose.yaml`                   | Images et lancement complet                                |
+| `.devcontainer/`                               | Poste de développement VS Code                             |
+| `docs/adr/`                                    | Décisions, dont ADR-0004 pour le mock                      |
+
+## Vérifications
+
+Depuis `/workspace`, dans le Dev Container :
+
+```shell
+npm run lint
+npm run format:check
+npm test
+npm run build
+```
+
+La CI exécute ces contrôles après `npm ci`. Les tests couvrent le schéma du formulaire, le client HTTP et le contrat du mock (santé, parfum/arôme, absence de résultat, validation et CORS). Le build vérifie TypeScript et construit Vite ; il ne valide pas la qualité de l’IA. `npm run format` corrige la mise en forme.
+
+## Préparation de production
+
+L’image `production` du `Dockerfile` construit React et démarre Express seul pour l’interface, `/ask` et `/health`. Les appels frontend utilisent la même origine ; aucune adresse `localhost` n’est intégrée comme cible API dans ce build. Le développement conserve Vite et `compose.yaml`.
+
+Test autonome avec résultats fictifs identifiés :
+
+```shell
+docker compose -f compose.production.yaml up --build -d
+```
+
+Ouvrir [http://localhost:8080](http://localhost:8080), puis arrêter avec `docker compose -f compose.production.yaml down`. Le [guide](docs/deploiement.md) décrit les tests, les variables Render, la création manuelle du service et le rollback. [ADR-0006](docs/adr/0006-deploiement-render.md) compare les hébergements. La CI vérifie l’image sans la publier.

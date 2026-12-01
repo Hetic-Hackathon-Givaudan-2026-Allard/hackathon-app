@@ -1,0 +1,366 @@
+openapi: 3.0.3
+info:
+  title: Contrat du service de recommandation Data
+  version: 0.5.0
+  description: >-
+    Contrat validé avec Data le 2026-11-30 : GET /health et POST /ask pour la
+    recommandation. Le frontend appelle l’API applicative qui valide et relaie vers Data ou le mock. Les erreurs 413, 500, 502 et 504 sont propres à cette API applicative.
+    Le service Data examiné avant cet accord exposait /recommend pour les produits
+    et /ask pour la recherche documentaire : cette dernière route devra être adaptée
+    ou déplacée par Data pour éviter un conflit. Le nom du client reste côté applicatif.
+    Les règles métier de classement et le seuil de no_match restent à préciser.
+servers:
+  - url: /
+    description: Adresse du service à configurer selon l’environnement ; aucune URL de déploiement imposée.
+security: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Vérifier que le service répond
+      description: Vérifie que le service est joignable, sans garantir une recommandation ni la disponibilité des modèles. Seul status est requis ; les métadonnées documentaires restent facultatives pour le mock existant.
+      responses:
+        '200':
+          description: Le service répond.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  chunks:
+                    type: integer
+                    minimum: 0
+                  llm_model:
+                    type: string
+                  embed_model:
+                    type: string
+              example:
+                status: ok
+                chunks: 0
+                llm_model: qwen2.5:1.5b
+                embed_model: nomic-embed-text
+  /ask:
+    post:
+      operationId: ask
+      summary: Recommander un produit du catalogue à partir du brief et des préférences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecommendationRequest'
+            example:
+              product_type: parfum
+              brief: Le client recherche un parfum chaleureux et gourmand, avec une identité originale.
+              preferences:
+                gourmand: 8
+                premium: 7
+                naturel: 5
+                audace: 9
+                bien_etre: 6
+              region: europe
+              product_category: body_hair_care
+              client_type: emerging_brand
+      responses:
+        '200':
+          description: Une recommandation unique ou aucune correspondance suffisante. Le seuil de pertinence reste à valider avec Data ; aucun seuil numérique n’est fixé ici.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Success'
+                  - $ref: '#/components/schemas/NoMatch'
+                discriminator:
+                  propertyName: status
+                  mapping:
+                    success: '#/components/schemas/Success'
+                    no_match: '#/components/schemas/NoMatch'
+              examples:
+                success:
+                  summary: Produit recommandé
+                  value:
+                    status: success
+                    recommendation:
+                      match_score: 85
+                      product:
+                        id: PARF-042
+                        product_type: parfum
+                        name: Bois gourmand
+                        description: Un parfum aux notes gourmandes et boisées.
+                      reasons:
+                        - criterion: gourmand
+                          explanation: Le profil gourmand documenté du produit correspond à la préférence élevée du client.
+                        - criterion: brief
+                          explanation: Les notes boisées correspondent à l’orientation chaleureuse demandée.
+                      limitations:
+                        - Le catalogue ne permet pas de confirmer la naturalité de la composition.
+                no_match:
+                  summary: Aucun produit suffisamment pertinent
+                  value:
+                    status: no_match
+                    recommendation: null
+                    message: Aucun produit suffisamment pertinent n’a été trouvé pour ces critères.
+        '422':
+          description: Champ obligatoire absent, valeur invalide ou catégorie incompatible avec le type de produit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Certaines données sont invalides.
+                  details:
+                    - field: preferences.audace
+                      message: La valeur doit être un entier compris entre 0 et 10.
+        '503':
+          description: Service de recommandation temporairement indisponible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: SERVICE_UNAVAILABLE
+                  message: Le service de recommandation est temporairement indisponible.
+                  details: []
+        '413':
+          description: Corps supérieur à 64 Kio (API applicative).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: PAYLOAD_TOO_LARGE
+                  message: Corps de requête trop volumineux.
+                  details: []
+        '500':
+          description: Erreur interne de l’API applicative.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INTERNAL_ERROR
+                  message: Une erreur interne est survenue.
+                  details: []
+        '502':
+          description: Réponse ou erreur Data incompatible avec le contrat (API applicative).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INVALID_DATA_RESPONSE
+                  message: Le service Data a renvoyé une réponse incompatible.
+                  details: []
+        '504':
+          description: Délai maximal de l’appel Data dépassé (API applicative).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: DATA_TIMEOUT
+                  message: Le service Data n’a pas répondu dans le délai prévu.
+                  details: []
+components:
+  schemas:
+    ProductType:
+      type: string
+      enum: [parfum, arome]
+    Preference:
+      type: integer
+      minimum: 0
+      maximum: 10
+    RecommendationRequest:
+      type: object
+      required: [product_type, brief, preferences]
+      properties:
+        product_type:
+          $ref: '#/components/schemas/ProductType'
+        brief:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Texte non vide après suppression des espaces aux extrémités. Aucune longueur maximale convenue.
+        preferences:
+          type: object
+          required: [gourmand, premium, naturel, audace, bien_etre]
+          properties:
+            gourmand:
+              $ref: '#/components/schemas/Preference'
+            premium:
+              $ref: '#/components/schemas/Preference'
+            naturel:
+              $ref: '#/components/schemas/Preference'
+            audace:
+              $ref: '#/components/schemas/Preference'
+            bien_etre:
+              $ref: '#/components/schemas/Preference'
+        region:
+          type: string
+          enum:
+            [
+              asia_pacific,
+              europe,
+              north_america,
+              latin_america,
+              middle_east_africa,
+            ]
+          description: Facultatif ; omettre si non renseigné. Son rôle dans le classement reste à valider avec Data.
+        product_category:
+          type: string
+          enum:
+            [
+              fine_fragrance,
+              body_hair_care,
+              home_laundry,
+              beverages,
+              snacks_confectionery,
+              dairy_desserts,
+              plant_based_protein,
+              wellness_supplements,
+            ]
+          description: >-
+            Facultatif. Pour parfum, seules fine_fragrance, body_hair_care et home_laundry
+            sont valides. Pour arome, seules beverages, snacks_confectionery,
+            dairy_desserts, plant_based_protein et wellness_supplements sont valides.
+        client_type:
+          type: string
+          enum: [multinational, emerging_brand, regional_local]
+          description: Facultatif ; omettre si non renseigné.
+      description: >-
+        Les champs facultatifs absents ne créent aucune contrainte. Ne pas envoyer null
+        ou une chaîne vide. Les champs fournis sont validés ; toute information non
+        exploitable par le moteur doit être signalée dans limitations. La cohérence
+        entre product_type et product_category est vérifiée par les variantes ci-dessous.
+      oneOf:
+        - properties:
+            product_type:
+              enum: [parfum]
+            product_category:
+              enum: [fine_fragrance, body_hair_care, home_laundry]
+        - properties:
+            product_type:
+              enum: [arome]
+            product_category:
+              enum:
+                [
+                  beverages,
+                  snacks_confectionery,
+                  dairy_desserts,
+                  plant_based_protein,
+                  wellness_supplements,
+                ]
+    Success:
+      type: object
+      required: [status, recommendation]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        recommendation:
+          type: object
+          required: [match_score, product, reasons, limitations]
+          properties:
+            match_score:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Score de correspondance exprimé en pourcentage, pas une probabilité de satisfaction.
+            product:
+              type: object
+              required: [id, product_type, name, description]
+              properties:
+                id:
+                  type: string
+                product_type:
+                  $ref: '#/components/schemas/ProductType'
+                name:
+                  type: string
+                description:
+                  type: string
+            reasons:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [criterion, explanation]
+                properties:
+                  criterion:
+                    type: string
+                    enum:
+                      [
+                        brief,
+                        product_type,
+                        gourmand,
+                        premium,
+                        naturel,
+                        audace,
+                        bien_etre,
+                        region,
+                        product_category,
+                        client_type,
+                      ]
+                    description: Critère réellement utilisé ; justification fondée sur les données du catalogue.
+                    example: gourmand
+                  explanation:
+                    type: string
+            limitations:
+              type: array
+              items:
+                type: string
+    NoMatch:
+      type: object
+      required: [status, recommendation, message]
+      properties:
+        status:
+          type: string
+          enum: [no_match]
+        recommendation:
+          type: object
+          nullable: true
+          enum: [null]
+        message:
+          type: string
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              enum:
+                [
+                  VALIDATION_ERROR,
+                  SERVICE_UNAVAILABLE,
+                  PAYLOAD_TOO_LARGE,
+                  INTERNAL_ERROR,
+                  INVALID_DATA_RESPONSE,
+                  DATA_TIMEOUT,
+                ]
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
