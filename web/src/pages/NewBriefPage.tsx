@@ -6,6 +6,8 @@ import {
   type RecommendationExamples,
   type RecommendationResponse,
 } from '@/services/data-api';
+import { saveProject, storageErrorMessage } from '@/services/local-projects';
+import { LocalStorageNotice } from '@/components/local-storage-notice';
 import { RecommendationResult } from '@/components/recommendation-result';
 import {
   categories,
@@ -42,7 +44,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { CircleX, LoaderCircle, Sparkles, X } from 'lucide-react';
+import { CircleX, LoaderCircle, Save, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -98,7 +100,9 @@ function FieldError({
   ) : null;
 }
 
-export default function NewBriefPage() {
+export default function NewBriefPage({
+  initialBrief,
+}: { initialBrief?: NewBriefForm } = {}) {
   const [examples, setExamples] = useState<RecommendationExamples | null>(null);
   const [examplesError, setExamplesError] = useState(false);
   useEffect(() => {
@@ -112,7 +116,11 @@ export default function NewBriefPage() {
       });
     return () => controller.abort();
   }, []);
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() =>
+    initialBrief ? newBriefSchema.parse(initialBrief) : initialForm(),
+  );
+  const [resultForm, setResultForm] = useState<NewBriefForm | null>(null);
+  const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [attempted, setAttempted] = useState(false);
   const [pending, setPending] = useState(false);
@@ -150,6 +158,8 @@ export default function NewBriefPage() {
     request.current = null;
     setPending(false);
     setRecommendation(null);
+    setResultForm(null);
+    setSaved(false);
     toast.dismiss('recommendation-error');
     setResultOpen(false);
     setCacheMissOpen(false);
@@ -170,10 +180,29 @@ export default function NewBriefPage() {
     section.focus({ preventScroll: true });
   }
 
+  function handleSave() {
+    if (recommendation?.status !== 'success' || !resultForm) return;
+    try {
+      const saved = saveProject(resultForm, recommendation);
+      setSaved(true);
+      if (saved.duplicate)
+        toast.info(
+          'Cette recommandation est déjà enregistrée sur cet appareil.',
+        );
+      else toast.success('Recommandation enregistrée sur cet appareil.');
+    } catch (error) {
+      toast.error('Enregistrement impossible', {
+        description: storageErrorMessage(error),
+      });
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     setRecommendation(null);
+    setResultForm(null);
+    setSaved(false);
     toast.dismiss('recommendation-error');
     setResultOpen(false);
     setCacheMissOpen(false);
@@ -201,6 +230,7 @@ export default function NewBriefPage() {
       });
       if (!controller.signal.aborted) {
         setRecommendation(response);
+        setResultForm(response.status === 'success' ? result.data : null);
         if (response.status === 'cache_miss') {
           cacheMissTarget.current = 'brief';
           setCacheMissOpen(true);
@@ -292,6 +322,8 @@ export default function NewBriefPage() {
           request.current = null;
           setPending(false);
           setRecommendation(null);
+          setResultForm(null);
+          setSaved(false);
           toast.dismiss('recommendation-error');
           setResultOpen(false);
           setCacheMissOpen(false);
@@ -677,14 +709,31 @@ export default function NewBriefPage() {
               <RecommendationResult result={recommendation} />
             )}
           </div>
-          <DialogFooter className="m-0 shrink-0 flex-row items-center justify-end rounded-none border-t bg-muted/25 px-5 py-4 sm:px-7">
-            <Button
-              type="button"
-              className="h-10 cursor-pointer rounded-lg bg-[#4e3cbb] px-5 text-white hover:bg-[#40309e]"
-              onClick={() => setResultOpen(false)}
-            >
-              Revenir au brief
-            </Button>
+          <DialogFooter className="m-0 shrink-0 rounded-none border-t bg-muted/25 px-5 py-4 sm:px-7">
+            <div className="flex w-full flex-col gap-3">
+              <LocalStorageNotice />
+              <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saved}
+                  className="cursor-pointer"
+                  onClick={handleSave}
+                >
+                  <Save className="size-4" aria-hidden="true" />
+                  {saved
+                    ? 'Enregistré sur cet appareil'
+                    : 'Enregistrer sur cet appareil'}
+                </Button>
+                <Button
+                  type="button"
+                  className="cursor-pointer bg-[#4e3cbb] text-white hover:bg-[#40309e]"
+                  onClick={() => setResultOpen(false)}
+                >
+                  Revenir au brief
+                </Button>
+              </div>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

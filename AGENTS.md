@@ -2,7 +2,7 @@
 
 - Ouvrir le projet dans le Dev Container défini par `.devcontainer/devcontainer.json` ; sa création exécute `npm ci` ; `runServices` lance `dev`, `app-api` et `data-mock`.
 - Depuis `/workspace`, `npm run dev` lance React/Vite sur le port 5173 ; `compose.yaml` lance par défaut `web`, `app-api` et `data-mock` ; `dev` est derrière le profil `dev`.
-- `web/src/App.tsx` affiche les espaces de navigation ; `web/src/components/app-sidebar.tsx` définit Nouveau Brief, Projets et Réglages, avec un appel Data depuis `web/src/pages/NewBriefPage.tsx`.
+- `web/src/App.tsx` affiche les espaces de navigation ; `web/src/components/app-sidebar.tsx` définit Nouveau Brief, Projets et Informations, avec un appel Data depuis `web/src/pages/NewBriefPage.tsx`.
 
 - `docker compose -f compose.production.yaml up --build -d` teste la production sur 8080 avec cache autonome ; `docs/deploiement.md` décrit la publication manuelle Render.
 
@@ -27,8 +27,10 @@
 
 - `docs/adr/0007-cache-recommandations.md` décrit `api/cache/recommendations.json` ; générer avec `npm run cache:generate`, faire relire Data/Product et ne pas modifier les réponses à la main. `RECOMMENDATION_MODE=cache` n’appelle jamais Data.
 
+- `docs/adr/0008-sauvegardes-locales.md` propose les projets locaux : `web/src/services/local-projects.ts` valide `givaudan.projects.v1` ; conserver les données invalides, confirmer les suppressions et garder la sauvegarde hors des appels Data.
+
 ## À ne pas faire
 
-- Conserver `api/` distinct de `tools/data-mock/` selon `docs/adr/0005-api-applicative.md` ; ne pas ajouter PostgreSQL ou l’historique sans nouvelle décision.
+- Conserver `api/` distinct de `tools/data-mock/` selon `docs/adr/0005-api-applicative.md` ; ne pas ajouter PostgreSQL ou un historique serveur sans nouvelle décision.
 - Ne pas effacer les anciennes données locales de `db/data/` ni `api/.env` lors du nettoyage du code ; `.gitignore` les exclut et `compose.yaml` ne les utilise plus.
 - Ne pas contourner `.husky/pre-commit` avec `git commit --no-verify` ; installer les dépendances avec `npm install` dans le Dev Container.

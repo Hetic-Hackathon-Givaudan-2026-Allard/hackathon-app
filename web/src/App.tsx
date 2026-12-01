@@ -9,23 +9,26 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import NewBriefPage from '@/pages/NewBriefPage';
 import ProjectsPage from '@/pages/ProjectsPage';
-import SettingsPage from '@/pages/SettingsPage';
-
-const pageComponents = {
-  brief: NewBriefPage,
-  projects: ProjectsPage,
-  settings: SettingsPage,
-} satisfies Record<Page, typeof NewBriefPage>;
+import InformationPage from '@/pages/InformationPage';
+import type { NewBriefForm } from '@/schemas/new-brief';
 
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('brief');
-  const ActivePage = pageComponents[activePage];
+  const [briefToResume, setBriefToResume] = useState<NewBriefForm | null>(null);
+  function navigate(page: Page) {
+    if (page === 'brief') setBriefToResume(null);
+    setActivePage(page);
+  }
+  function resumeBrief(form: NewBriefForm) {
+    setBriefToResume(form);
+    setActivePage('brief');
+  }
 
   return (
     <TooltipProvider>
       <Toaster richColors closeButton position="top-right" />
       <SidebarProvider>
-        <AppSidebar activePage={activePage} onNavigate={setActivePage} />
+        <AppSidebar activePage={activePage} onNavigate={navigate} />
         <SidebarInset>
           <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4">
             <SidebarTrigger aria-label="Ouvrir ou fermer la navigation" />
@@ -34,7 +37,13 @@ export default function App() {
             </span>
           </header>
           <section className="p-6 md:p-8" aria-labelledby="page-title">
-            <ActivePage />
+            {activePage === 'brief' && (
+              <NewBriefPage initialBrief={briefToResume ?? undefined} />
+            )}
+            {activePage === 'projects' && (
+              <ProjectsPage onResume={resumeBrief} />
+            )}
+            {activePage === 'information' && <InformationPage />}
           </section>
         </SidebarInset>
       </SidebarProvider>

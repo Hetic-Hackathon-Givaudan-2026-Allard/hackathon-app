@@ -1,10 +1,10 @@
 # HETIC — Hackathon Givaudan 2026
 
-Déploiement public : [givaudan-app.onrender.com](https://givaudan-app.onrender.com/). Le cache ajouté dans cette branche sera public après fusion et déploiement. Guide : [docs/deploiement.md](docs/deploiement.md). Aucune URL Data publique n’est nécessaire en mode cache.
+Déploiement public : [givaudan-app.onrender.com](https://givaudan-app.onrender.com/). Les sauvegardes locales ajoutées dans cette branche seront disponibles après fusion et déploiement. Guide : [docs/deploiement.md](docs/deploiement.md). Aucune URL Data publique n’est nécessaire en mode cache.
 
 Application de recommandation de parfums et d’arômes à partir d’un brief client, de cinq préférences et d’une région. Le frontend React, TypeScript et Vite utilise shadcn/ui. Le service Data réel est développé avec FastAPI dans un dépôt distinct.
 
-Pour développer sans dépendre de la machine Data, `tools/data-mock/` expose un service Express autonome. Il ne contient ni IA ni catalogue réel : les produits sont fictifs et le score est fixé à 85 %. La provenance du résultat identifie cette simulation. Il n’y a ni authentification ni historique.
+Pour développer sans dépendre de la machine Data, `tools/data-mock/` expose un service Express autonome. Il ne contient ni IA ni catalogue réel : les produits sont fictifs et le score est fixé à 85 %. La provenance du résultat identifie cette simulation. Il n’y a ni authentification ni stockage serveur des briefs ; les projets sont conservés uniquement dans le navigateur.
 
 ## Lancement complet avec Docker Compose
 
@@ -129,3 +129,19 @@ La production utilise désormais `RECOMMENDATION_MODE=cache` : aucun appel au se
 Le frontend propose des exemples qui remplissent tout le formulaire. Le résultat affiche sa provenance ; une saisie inconnue invite à choisir un exemple et n’est pas présentée comme une absence de produit pertinent. En développement, `RECOMMENDATION_MODE=direct` conserve les appels au service configuré.
 
 Le [guide du cache](docs/cache-recommandations.md) décrit la génération locale (`npm run cache:generate -- --url http://host.docker.internal:8001` depuis le Dev Container), les relectures et le déploiement. La production locale sur 8080 ne lance plus de mock ; elle sert le cache embarqué. Dans Render, renseigner `RECOMMENDATION_MODE=cache` si le service a été créé manuellement. Aucun accès au compte Render ni déploiement n’est effectué depuis cette branche.
+
+## Projets enregistrés dans le navigateur
+
+Après une recommandation réussie, **Enregistrer sur cet appareil** conserve le brief, tous les paramètres et une copie du résultat (produit, score, raisons, limites, provenance et versions disponibles). L’onglet **Projets** permet de consulter cette copie, reprendre le formulaire sans lancer de recherche et supprimer une sauvegarde après confirmation.
+
+Les projets sont triés du plus récent au plus ancien et restent après rechargement. Enregistrer plusieurs fois le même formulaire et le même résultat ne crée pas de doublon ; une date de réception différente, seule, ne crée pas un nouveau projet. Une régénération du cache ne modifie pas les résultats déjà enregistrés.
+
+**Sauvegardé uniquement dans ce navigateur. Ces données peuvent être effacées et ne sont pas synchronisées.** La clé `givaudan.projects.v1` de localStorage contient un format JSON versionné et validé par `web/src/services/local-projects.ts`. Le navigateur, le profil et l’origine (protocole, domaine, port) déterminent le stockage : les projets de localhost:5173, localhost:8080 et Render sont distincts. Aucune sauvegarde n’est envoyée à une API, aucune authentification ni base serveur n’est ajoutée.
+
+Sur un navigateur partagé, les autres personnes utilisant le profil peuvent consulter les projets. Ne pas y conserver de secrets ni d’informations client sensibles ; utiliser des données fictives pour la démonstration. La suppression des données du site ou la fin d’une session privée peut effacer les sauvegardes. Une erreur de quota ou d’accès produit un message ; un document illisible ou de version inconnue est conservé sans écrasement automatique. Le formulaire de recommandation reste utilisable.
+
+La décision est dans [ADR-0008](docs/adr/0008-sauvegardes-locales.md). Tests manuels : enregistrer un exemple, recharger, ouvrir Projets, consulter, reprendre et vérifier tous les paramètres, puis annuler et confirmer une suppression. Les tests automatisés couvrent aussi les doublons, les formats invalides et les erreurs de stockage.
+
+## Informations dans l’application
+
+L’onglet **Informations** remplace l’ancienne page Réglages. `web/src/pages/InformationPage.tsx` présente les fonctionnalités, les réponses précalculées et les sauvegardes locales. Il explique les exemples, les demandes absentes du cache et la conservation des projets dans le navigateur.
