@@ -1,14 +1,12 @@
 openapi: 3.0.3
 info:
   title: Contrat du service de recommandation Data
-  version: 0.5.0
+  version: 0.6.0
   description: >-
-    Contrat validé avec Data le 2026-11-30 : GET /health et POST /ask pour la
-    recommandation. Le frontend appelle l’API applicative qui valide et relaie vers Data ou le mock. Les erreurs 413, 500, 502 et 504 sont propres à cette API applicative.
-    Le service Data examiné avant cet accord exposait /recommend pour les produits
-    et /ask pour la recherche documentaire : cette dernière route devra être adaptée
-    ou déplacée par Data pour éviter un conflit. Le nom du client reste côté applicatif.
-    Les règles métier de classement et le seuil de no_match restent à préciser.
+    Contrat applicatif : POST /ask en mode cache en production, direct en développement,
+    et GET /examples pour les cas connus. Les entrées Data sont inchangées ; provenance
+    et cache_miss sont des extensions Express qui n’imposent aucun changement à FastAPI.
+    Les résultats précalculés actuels proviennent d’un moteur sans modèle d’IA.
 servers:
   - url: /
     description: Adresse du service à configurer selon l’environnement ; aucune URL de déploiement imposée.
@@ -43,6 +41,26 @@ paths:
                 chunks: 0
                 llm_model: qwen2.5:1.5b
                 embed_model: nomic-embed-text
+  /examples:
+    get:
+      operationId: getExamples
+      summary: Obtenir le mode actif et les cas qui préremplissent le formulaire
+      responses:
+        '200':
+          description: Exemples issus du cache chargé au démarrage ; aucune réponse de recommandation n’est exposée ici.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, examples]
+                properties:
+                  mode:
+                    type: string
+                    enum: [cache, direct]
+                  examples:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Example'
   /ask:
     post:
       operationId: ask
@@ -54,56 +72,95 @@ paths:
             schema:
               $ref: '#/components/schemas/RecommendationRequest'
             example:
-              product_type: parfum
-              brief: Le client recherche un parfum chaleureux et gourmand, avec une identité originale.
-              preferences:
-                gourmand: 8
-                premium: 7
-                naturel: 5
-                audace: 9
-                bien_etre: 6
-              region: europe
-              product_category: body_hair_care
-              client_type: emerging_brand
+              {
+                'product_type': 'parfum',
+                'brief': 'Un parfum avec des notes fruitées.',
+                'region': 'asia_pacific',
+                'product_category': 'fine_fragrance',
+                'client_type': 'multinational',
+                'preferences':
+                  {
+                    'gourmand': 5,
+                    'premium': 3,
+                    'naturel': 10,
+                    'audace': 2,
+                    'bien_etre': 8,
+                  },
+              }
       responses:
         '200':
-          description: Une recommandation unique ou aucune correspondance suffisante. Le seuil de pertinence reste à valider avec Data ; aucun seuil numérique n’est fixé ici.
+          description: Résultat précalculé ou direct, absence de produit pertinent (no_match), ou saisie non préchargée (cache_miss). Une absence du cache ne signifie pas une absence de produit pertinent.
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/Success'
-                  - $ref: '#/components/schemas/NoMatch'
+                  - $ref: '#/components/schemas/ServedSuccess'
+                  - $ref: '#/components/schemas/ServedNoMatch'
+                  - $ref: '#/components/schemas/CacheMiss'
                 discriminator:
                   propertyName: status
                   mapping:
-                    success: '#/components/schemas/Success'
-                    no_match: '#/components/schemas/NoMatch'
+                    success: '#/components/schemas/ServedSuccess'
+                    no_match: '#/components/schemas/ServedNoMatch'
+                    cache_miss: '#/components/schemas/CacheMiss'
               examples:
-                success:
-                  summary: Produit recommandé
+                cached:
+                  summary: Réponse réelle précalculée du premier cas livré
                   value:
-                    status: success
-                    recommendation:
-                      match_score: 85
-                      product:
-                        id: PARF-042
-                        product_type: parfum
-                        name: Bois gourmand
-                        description: Un parfum aux notes gourmandes et boisées.
-                      reasons:
-                        - criterion: gourmand
-                          explanation: Le profil gourmand documenté du produit correspond à la préférence élevée du client.
-                        - criterion: brief
-                          explanation: Les notes boisées correspondent à l’orientation chaleureuse demandée.
-                      limitations:
-                        - Le catalogue ne permet pas de confirmer la naturalité de la composition.
-                no_match:
-                  summary: Aucun produit suffisamment pertinent
+                    {
+                      'status': 'success',
+                      'recommendation':
+                        {
+                          'match_score': 64,
+                          'product':
+                            {
+                              'id': 'P07',
+                              'product_type': 'parfum',
+                              'name': 'Herbier Calme',
+                              'description': 'Une bulle de calme parfumée qui accompagne les moments de pause.',
+                            },
+                          'reasons':
+                            [
+                              {
+                                'criterion': 'audace',
+                                'explanation': 'Pour le critère audace, le produit possède une note de 2/10 contre 2/10 demandés par le client, soit un écart de 0 point(s).',
+                              },
+                              {
+                                'criterion': 'premium',
+                                'explanation': 'Pour le critère premium, le produit possède une note de 5/10 contre 3/10 demandés par le client, soit un écart de 2 point(s).',
+                              },
+                              {
+                                'criterion': 'bien_etre',
+                                'explanation': 'Pour le critère bien_etre, le produit possède une note de 10/10 contre 8/10 demandés par le client, soit un écart de 2 point(s).',
+                              },
+                            ],
+                          'limitations':
+                            [
+                              'La région renseignée n’est pas exploitée par cette version du moteur.',
+                              'La catégorie de produit renseignée n’est pas exploitée par cette version du moteur.',
+                              'Le type de client renseigné n’est pas exploité par cette version du moteur.',
+                            ],
+                        },
+                      'provenance':
+                        {
+                          'source': 'cache',
+                          'generated_at': '2026-12-01T10:05:44.668Z',
+                          'versions':
+                            {
+                              'engine': 'cf39d95240559724e59c604d55b097f4a9699e63',
+                              'catalog': 'sha256:059fc4bb77ca303e1cc4f0a842196b573b40f9b3cba687bfbc645374fe71814a',
+                              'model': null,
+                              'prompt': null,
+                            },
+                        },
+                    }
+                cache_miss:
+                  summary: Saisie absente du cache
                   value:
-                    status: no_match
+                    status: cache_miss
                     recommendation: null
-                    message: Aucun produit suffisamment pertinent n’a été trouvé pour ces critères.
+                    message: Cette demande ne possède pas de recommandation préchargée. Choisissez un exemple.
+                    examples: []
         '422':
           description: Champ obligatoire absent, valeur invalide ou catégorie incompatible avec le type de produit.
           content:
@@ -364,3 +421,77 @@ components:
                     type: string
                   message:
                     type: string
+
+    Example:
+      type: object
+      required: [id, label, request]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        request:
+          $ref: '#/components/schemas/RecommendationRequest'
+    Versions:
+      type: object
+      required: [engine, catalog, model, prompt]
+      properties:
+        engine:
+          type: string
+        catalog:
+          type: string
+        model:
+          type: string
+          nullable: true
+          description: Null si aucun modèle n’a produit la réponse.
+        prompt:
+          type: string
+          nullable: true
+          description: Null si aucun prompt n’a été utilisé.
+    Provenance:
+      type: object
+      required: [source, generated_at]
+      properties:
+        source:
+          type: string
+          enum: [cache, direct, mock]
+        generated_at:
+          type: string
+          format: date-time
+          description: Date de génération pour cache ; date de réception pour direct/mock.
+        versions:
+          $ref: '#/components/schemas/Versions'
+      description: Les versions sont toujours fournies pour une réponse cache ; direct/mock n’annonce aucune version non vérifiée.
+    ServedSuccess:
+      allOf:
+        - $ref: '#/components/schemas/Success'
+        - type: object
+          required: [provenance]
+          properties:
+            provenance:
+              $ref: '#/components/schemas/Provenance'
+    ServedNoMatch:
+      allOf:
+        - $ref: '#/components/schemas/NoMatch'
+        - type: object
+          required: [provenance]
+          properties:
+            provenance:
+              $ref: '#/components/schemas/Provenance'
+    CacheMiss:
+      type: object
+      required: [status, recommendation, message, examples]
+      properties:
+        status:
+          type: string
+          enum: [cache_miss]
+        recommendation:
+          type: object
+          nullable: true
+          enum: [null]
+        message:
+          type: string
+        examples:
+          type: array
+          items:
+            $ref: '#/components/schemas/Example'

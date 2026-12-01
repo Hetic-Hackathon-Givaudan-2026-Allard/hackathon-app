@@ -89,6 +89,7 @@ export function createApp({
     if (brief.toLowerCase() === '[sans-resultat]') {
       res.json({
         status: 'no_match',
+        provenance: { source: 'mock' },
         recommendation: null,
         message:
           'Aucun produit suffisamment pertinent n’a été trouvé pour ces critères.',
@@ -109,6 +110,7 @@ export function createApp({
     const perfume = product_type === 'parfum';
     res.json({
       status: 'success',
+      provenance: { source: 'mock' },
       recommendation: {
         match_score: 85,
         product: {

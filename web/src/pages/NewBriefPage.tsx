@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   requestRecommendation,
+  loadExamples,
+  fromExample,
+  type RecommendationExamples,
   type RecommendationResponse,
 } from '@/services/data-api';
 import { RecommendationResult } from '@/components/recommendation-result';
@@ -29,6 +32,16 @@ import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from '@/components/ui/alert-dialog';
 import { CircleX, LoaderCircle, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -61,7 +74,6 @@ function initialForm(): NewBriefForm {
 const apiUrl = import.meta.env.DEV
   ? import.meta.env.VITE_APP_API_URL || 'http://localhost:3000'
   : '';
-const mockMode = import.meta.env.VITE_DATA_API_MODE !== 'real';
 
 const pillClass =
   'h-10 cursor-pointer rounded-full px-5 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
@@ -87,14 +99,30 @@ function FieldError({
 }
 
 export default function NewBriefPage() {
+  const [examples, setExamples] = useState<RecommendationExamples | null>(null);
+  const [examplesError, setExamplesError] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    loadExamples({ baseUrl: apiUrl, signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) setExamples(result);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setExamplesError(true);
+      });
+    return () => controller.abort();
+  }, []);
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [attempted, setAttempted] = useState(false);
   const [pending, setPending] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
+  const [cacheMissOpen, setCacheMissOpen] = useState(false);
+  const cacheMissTarget = useRef<'brief' | 'examples'>('brief');
   const [recommendation, setRecommendation] =
     useState<RecommendationResponse | null>(null);
   const request = useRef<AbortController | null>(null);
+  const examplesSection = useRef<HTMLElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
   useEffect(
     () => () => {
@@ -124,9 +152,22 @@ export default function NewBriefPage() {
     setRecommendation(null);
     toast.dismiss('recommendation-error');
     setResultOpen(false);
+    setCacheMissOpen(false);
     const next = update(form);
     setForm(next);
     if (attempted) validate(next);
+  }
+
+  function showExamples() {
+    const section = examplesSection.current;
+    if (!section) return;
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+      block: 'start',
+    });
+    section.focus({ preventScroll: true });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -135,6 +176,7 @@ export default function NewBriefPage() {
     setRecommendation(null);
     toast.dismiss('recommendation-error');
     setResultOpen(false);
+    setCacheMissOpen(false);
     setAttempted(true);
     const result = validate(form);
     if (!result.success) {
@@ -159,6 +201,12 @@ export default function NewBriefPage() {
       });
       if (!controller.signal.aborted) {
         setRecommendation(response);
+        if (response.status === 'cache_miss') {
+          cacheMissTarget.current = 'brief';
+          setCacheMissOpen(true);
+          setExamples({ mode: 'cache', examples: response.examples });
+          setExamplesError(false);
+        }
         setResultOpen(response.status === 'success');
       }
     } catch (error) {
@@ -190,14 +238,50 @@ export default function NewBriefPage() {
           propose le produit le plus adapté et explique pourquoi.
         </p>
       </div>
-      {mockMode && (
+      {examples?.mode === 'cache' && (
         <aside
           role="note"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+          className="rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-950"
         >
-          Mode simulation : produits fictifs et score fixe de 85 %. Aucune IA ni
-          base de catalogue réelle n’est utilisée.
+          Mode démonstration : recommandations réelles précalculées. Choisissez
+          un exemple ; une modification de ses paramètres peut ne pas avoir de
+          réponse préchargée.
         </aside>
+      )}
+      {examplesError && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Les exemples n’ont pas pu être chargés. Rechargez la page pour
+          réessayer.
+        </p>
+      )}
+      {examples && examples.examples.length > 0 && (
+        <section
+          ref={examplesSection}
+          tabIndex={-1}
+          aria-labelledby="demo-examples-title"
+          className="scroll-mt-6 rounded-2xl border p-5 space-y-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          <h2 id="demo-examples-title" className="font-semibold">
+            Essayer un exemple
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Un exemple remplit le brief, le style et le contexte. Son choix ne
+            lance pas la recherche.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {examples.examples.map((example) => (
+              <Button
+                key={example.id}
+                type="button"
+                variant="outline"
+                className="rounded-full cursor-pointer"
+                onClick={() => updateForm(() => fromExample(example))}
+              >
+                {example.label}
+              </Button>
+            ))}
+          </div>
+        </section>
       )}
       <form
         className="flex flex-col gap-6 [--primary:#4e3cbb] [--primary-foreground:#fff] [--ring:#4e3cbb]"
@@ -210,6 +294,7 @@ export default function NewBriefPage() {
           setRecommendation(null);
           toast.dismiss('recommendation-error');
           setResultOpen(false);
+          setCacheMissOpen(false);
           setForm(initialForm());
           setErrors({});
           setAttempted(false);
@@ -516,6 +601,40 @@ export default function NewBriefPage() {
           <RecommendationResult result={recommendation} />
         )}
       </section>
+      <AlertDialog open={cacheMissOpen} onOpenChange={setCacheMissOpen}>
+        <AlertDialogContent
+          className="rounded-2xl sm:max-w-md"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (cacheMissTarget.current === 'examples') showExamples();
+            else document.getElementById('client-brief')?.focus();
+          }}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>Recommandation non préchargée</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette demande n’est pas disponible dans la démonstration. Cela ne
+              signifie pas qu’aucun produit ne correspond à votre besoin.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={() => {
+                cacheMissTarget.current = 'brief';
+              }}
+            >
+              Modifier ma demande
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                cacheMissTarget.current = 'examples';
+              }}
+            >
+              Voir les exemples
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Dialog open={resultOpen} onOpenChange={setResultOpen}>
         <DialogContent
           className="flex max-h-[90dvh] w-[92vw] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-3xl"
@@ -534,9 +653,13 @@ export default function NewBriefPage() {
               Votre recommandation
             </DialogTitle>
             <DialogDescription className="text-sm leading-6">
-              {mockMode
-                ? 'Aperçu de démonstration · Produit fictif et score simulé.'
-                : 'Un produit sélectionné à partir des attentes de votre client.'}
+              {recommendation?.status === 'success' &&
+              recommendation.provenance.source === 'cache'
+                ? 'Recommandation précalculée à partir du service Data.'
+                : recommendation?.status === 'success' &&
+                    recommendation.provenance.source === 'mock'
+                  ? 'Aperçu de démonstration · Produit fictif et score simulé.'
+                  : 'Recommandation reçue en direct du service Data.'}
             </DialogDescription>
             <Button
               type="button"
