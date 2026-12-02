@@ -20,7 +20,7 @@ Compose construit les images si nécessaire et lance `data-mock`, `app-api` et `
 
 Après modification du code ou des dépendances, reconstruire avec `docker compose up --build`. Ce lancement utilise les sources copiées dans l’image ; utiliser le Dev Container ci-dessous pour le rechargement automatique pendant le développement.
 
-Remplir les champs obligatoires du formulaire puis cliquer sur **Trouver le meilleur Produit**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès ouvre une modale avec le nom, la description, le score, les raisons et les limites ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Seuls le type de produit, le brief et les cinq notes sont obligatoires. Le marché, la catégorie et le type de client sont facultatifs et envoyés uniquement lorsqu’ils sont renseignés, avec les valeurs techniques du contrat. Le nom du client reste local. Les sélecteurs proposent une option « Non précisé » et le type de client peut être désélectionné.
+Remplir les champs obligatoires du formulaire puis cliquer sur **Découvrir la recommandation**. Pendant la requête, un loader et un bouton désactivé indiquent le chargement. Un succès affiche une page de recommandation avec le nom, la description, le score, les raisons et les limites ; « Modifier le brief » restaure la saisie ; une erreur API apparaît en toast. Les erreurs de saisie Zod restent sous les champs et l’absence de correspondance reste un résultat dans la page. Seuls le type de produit, le brief et les cinq notes sont obligatoires. Le marché, la catégorie et le type de client sont facultatifs et envoyés uniquement lorsqu’ils sont renseignés, avec les valeurs techniques du contrat. Le nom du client reste local. Les sélecteurs proposent une option « Non précisé » et le type de client peut être désélectionné.
 
 Scénarios de démonstration (remplacer uniquement le brief, en gardant les autres champs renseignés) :
 
@@ -132,7 +132,7 @@ Le [guide du cache](docs/cache-recommandations.md) décrit la génération local
 
 ## Projets enregistrés dans le navigateur
 
-Après une recommandation réussie, **Enregistrer sur cet appareil** conserve le brief, tous les paramètres et une copie du résultat (produit, score, raisons, limites, provenance et versions disponibles). L’onglet **Projets** permet de consulter cette copie, reprendre le formulaire sans lancer de recherche et supprimer une sauvegarde après confirmation.
+Après une recommandation réussie, **Enregistrer dans mes projets** conserve le brief, tous les paramètres et une copie du résultat (produit, score, raisons, limites, provenance et versions disponibles). L’onglet **Projets** permet de consulter cette copie, reprendre le formulaire sans lancer de recherche et supprimer une sauvegarde après confirmation.
 
 Les projets sont triés du plus récent au plus ancien et restent après rechargement. Enregistrer plusieurs fois le même formulaire et le même résultat ne crée pas de doublon ; une date de réception différente, seule, ne crée pas un nouveau projet. Une régénération du cache ne modifie pas les résultats déjà enregistrés.
 
@@ -145,3 +145,7 @@ La décision est dans [ADR-0008](docs/adr/0008-sauvegardes-locales.md). Tests ma
 ## Informations dans l’application
 
 L’onglet **Informations** remplace l’ancienne page Réglages. `web/src/pages/InformationPage.tsx` présente les fonctionnalités, les réponses précalculées et les sauvegardes locales. Il explique les exemples, les demandes absentes du cache et la conservation des projets dans le navigateur.
+
+### Prototype de navigation
+
+La sidebar est repliée par défaut ; elle donne accès à Nouveau Brief, Projets et Informations. Son pied affiche John Doe et une adresse fictive, signalés comme profil de démonstration : aucune authentification n’est ajoutée. Le brief est au centre du parcours, les exemples sont proposés en dessous et les sections « Profil recherché » et « Contexte du client » se déplient. Le résumé du style indique les notes envoyées, initialisées à 5/10.
