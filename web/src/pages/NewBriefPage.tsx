@@ -47,7 +47,8 @@ import {
   ArrowUp,
   ChevronDown,
   CircleX,
-  LoaderCircle,
+  FlaskConical,
+  Leaf,
   Save,
   SlidersHorizontal,
   Sparkles,
@@ -192,6 +193,15 @@ export default function NewBriefPage({
     section.focus({ preventScroll: true });
   }
 
+  function cancelSearch() {
+    request.current?.abort();
+    request.current = null;
+    setPending(false);
+    requestAnimationFrame(() =>
+      document.getElementById('client-brief')?.focus(),
+    );
+  }
+
   function handleSave() {
     if (recommendation?.status !== 'success' || !resultForm) return;
     try {
@@ -235,11 +245,29 @@ export default function NewBriefPage({
     const controller = new AbortController();
     request.current = controller;
     setPending(true);
+    const startedAt = performance.now();
     try {
       const response = await requestRecommendation(result.data, {
         baseUrl: apiUrl,
         signal: controller.signal,
       });
+      // Let the visual transition read clearly, even for an instant cache hit.
+      // Slow requests and reduced-motion preferences incur no extra delay.
+      const remaining = window.matchMedia('(prefers-reduced-motion: reduce)')
+        .matches
+        ? 0
+        : 900 - (performance.now() - startedAt);
+      if (remaining > 0 && !controller.signal.aborted) {
+        await new Promise<void>((resolve) => {
+          function finish() {
+            window.clearTimeout(timer);
+            controller.signal.removeEventListener('abort', finish);
+            resolve();
+          }
+          const timer = window.setTimeout(finish, remaining);
+          controller.signal.addEventListener('abort', finish, { once: true });
+        });
+      }
       if (!controller.signal.aborted) {
         setRecommendation(response);
         setResultForm(response.status === 'success' ? result.data : null);
@@ -285,7 +313,7 @@ export default function NewBriefPage({
 
   if (resultOpen && recommendation?.status === 'success')
     return (
-      <div className="mx-auto max-w-5xl space-y-8 pb-12">
+      <div className="recommendation-enter mx-auto max-w-5xl space-y-8 pb-12">
         <Button
           variant="ghost"
           onClick={returnToBrief}
@@ -394,13 +422,17 @@ export default function NewBriefPage({
           </ToggleGroupItem>
         </ToggleGroup>
 
-        <div className="overflow-hidden rounded-3xl border border-violet-100 bg-white p-5 shadow-[0_12px_60px_-24px_rgba(78,60,187,0.3)] sm:p-7">
+        <div
+          aria-busy={pending}
+          className="relative overflow-hidden rounded-3xl border border-violet-100 bg-white p-5 shadow-[0_12px_60px_-24px_rgba(78,60,187,0.3)] sm:p-7"
+        >
           <Label htmlFor="client-brief" className="sr-only">
             La demande du client
           </Label>
           <Textarea
             id="client-brief"
             name="brief"
+            readOnly={pending}
             aria-required="true"
             aria-invalid={!!errors.brief}
             aria-describedby={errors.brief ? 'brief-error' : undefined}
@@ -415,6 +447,37 @@ export default function NewBriefPage({
             className="min-h-36 resize-y  border-0 bg-transparent p-0 text-base leading-7 shadow-none focus-visible:ring-0 md:text-base"
           />
           <FieldError field="brief" errors={errors} />
+          {pending && (
+            <div
+              role="status"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/70 px-4 text-center backdrop-blur-[2px]"
+            >
+              <div
+                className={`search-orbit ${form.productType === 'arome' ? 'search-orbit-aroma' : ''}`}
+                aria-hidden="true"
+              >
+                <span className="search-orbit-ring" />
+                <span className="search-orbit-core">
+                  {form.productType === 'parfum' ? (
+                    <FlaskConical className="size-6" />
+                  ) : (
+                    <Leaf className="size-6" />
+                  )}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-violet-950">
+                Recherche de votre recommandation
+                <span className="search-dots" aria-hidden="true">
+                  <span>.</span>
+                  <span>.</span>
+                  <span>.</span>
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Votre brief reste disponible.
+              </p>
+            </div>
+          )}
         </div>
         <details
           className="group rounded-2xl border bg-white px-5 py-4"
@@ -662,17 +725,11 @@ export default function NewBriefPage({
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button
             ref={submitButton}
-            disabled={pending}
-            type="submit"
+            type={pending ? 'button' : 'submit'}
+            onClick={pending ? cancelSearch : undefined}
             className="cursor-pointer h-12 rounded-full px-6 sm:ml-auto"
           >
-            {pending && (
-              <LoaderCircle
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            )}
-            {pending ? 'Recherche en cours…' : 'Découvrir la recommandation'}
+            {pending ? 'Annuler la recherche' : 'Découvrir la recommandation'}
             {!pending && <ArrowUp className="size-4" aria-hidden="true" />}
           </Button>
           <Button
@@ -739,18 +796,6 @@ export default function NewBriefPage({
         aria-busy={pending}
         className="space-y-4"
       >
-        {pending && (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-xl border p-4 text-sm"
-          >
-            <LoaderCircle
-              aria-hidden="true"
-              className="size-5 animate-spin motion-reduce:animate-none"
-            />
-            Recherche du meilleur produit en cours…
-          </div>
-        )}
         {recommendation?.status === 'no_match' && (
           <RecommendationResult result={recommendation} />
         )}
