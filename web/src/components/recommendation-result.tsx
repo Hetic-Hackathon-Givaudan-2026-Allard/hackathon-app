@@ -35,10 +35,9 @@ export function RecommendationResult({
 
   return (
     <div className="space-y-7">
-      <Provenance result={result} />
       <section
         aria-label="Produit recommandé"
-        className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-white p-5 sm:p-6"
+        className="rounded-3xl border border-violet-100 bg-gradient-to-br from-violet-100/70 via-white to-white p-6 sm:p-10"
       >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
@@ -51,7 +50,7 @@ export function RecommendationResult({
                 Réf. {product.id}
               </span>
             </div>
-            <h3 className="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl [overflow-wrap:anywhere]">
+            <h3 className="text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl [overflow-wrap:anywhere]">
               {product.name}
             </h3>
             <p className="mt-3 text-sm leading-7 text-muted-foreground [overflow-wrap:anywhere]">
@@ -122,11 +121,11 @@ export function RecommendationResult({
           </h3>
         </div>
         {reasons.length > 0 ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-3">
             {reasons.map((reason, index) => (
               <li
                 key={index}
-                className="min-w-0 rounded-xl border bg-background p-4"
+                className="min-w-0 rounded-2xl border bg-white p-5"
               >
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <span className="text-xs font-semibold text-[#4e3cbb] [overflow-wrap:anywhere]">
@@ -172,6 +171,7 @@ export function RecommendationResult({
           </div>
         </aside>
       )}
+      <Provenance result={result} />
     </div>
   );
 }

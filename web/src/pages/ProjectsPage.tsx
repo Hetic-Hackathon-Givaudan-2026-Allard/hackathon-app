@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FolderOpen, Trash2, Eye, SquarePen } from 'lucide-react';
+import {
+  FolderOpen,
+  Trash2,
+  Eye,
+  SquarePen,
+  FlaskConical,
+  Leaf,
+  Monitor,
+  ArrowUpRight,
+  CalendarDays,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   listProjects,
@@ -13,7 +23,6 @@ import { styleAxes } from '@/schemas/new-brief';
 import { RecommendationResult } from '@/components/recommendation-result';
 import { LocalStorageNotice } from '@/components/local-storage-notice';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -91,25 +100,44 @@ export default function ProjectsPage({
   }
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-      <header className="space-y-2">
-        <h1
-          ref={pageTitle}
-          tabIndex={-1}
-          id="page-title"
-          className="text-2xl font-semibold tracking-tight"
-        >
-          Projets
-        </h1>
-        <p className="text-muted-foreground">
-          Retrouvez vos briefs et leurs recommandations enregistrées sur cet
-          appareil.
-        </p>
-        <LocalStorageNotice />
-        <p className="text-xs text-muted-foreground">
-          Sur un navigateur partagé, les autres personnes qui l’utilisent
-          peuvent consulter ces projets. Évitez les informations client
-          sensibles.
-        </p>
+      <header className="space-y-5">
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-700">
+            Votre espace de travail
+          </p>
+          <h1
+            ref={pageTitle}
+            tabIndex={-1}
+            id="page-title"
+            className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+          >
+            Vos projets
+          </h1>
+          <p className="max-w-xl text-base leading-7 text-muted-foreground">
+            Retrouvez vos sélections et reprenez un brief pour préparer votre
+            prochain échange.
+          </p>
+        </div>
+        <details className="rounded-2xl border bg-white px-4 py-3 text-sm">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1">
+            <Monitor
+              aria-hidden="true"
+              className="size-4 shrink-0 text-violet-700"
+            />
+            <span className="font-medium">Enregistrés dans ce navigateur</span>
+            <span className="text-xs text-muted-foreground underline underline-offset-4">
+              À savoir sur vos sauvegardes
+            </span>
+          </summary>
+          <div className="mt-3 max-w-2xl space-y-2 border-t pt-3 leading-6 text-muted-foreground">
+            <LocalStorageNotice />
+            <p>
+              Sur un navigateur partagé, les autres personnes qui l’utilisent
+              peuvent consulter ces projets. Évitez les informations client
+              sensibles.
+            </p>
+          </div>
+        </details>
       </header>
       {error ? (
         <div
@@ -130,91 +158,132 @@ export default function ProjectsPage({
           />
           <h2 className="font-semibold">Aucun projet enregistré</h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            Après une recommandation, choisissez « Enregistrer sur cet appareil
+            Après une recommandation, choisissez « Enregistrer dans mes projets
             » pour la retrouver ici.
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {projects.map((project) => (
-            <article key={project.id} aria-labelledby={`project-${project.id}`}>
-              <Card className="h-full rounded-2xl">
-                <CardHeader className="space-y-2">
-                  <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                    <span>
-                      {project.form.productType === 'parfum'
-                        ? 'Parfum'
-                        : 'Arôme'}
-                    </span>
-                    <span>
-                      {project.result.recommendation.match_score} % de
-                      correspondance
+        <section aria-label="Projets enregistrés" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h2 className="text-sm font-medium">
+              {projects.length} projet{projects.length > 1 ? 's' : ''}{' '}
+              enregistré{projects.length > 1 ? 's' : ''}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Les plus récents en premier
+            </p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {projects.map((project) => {
+              const product = project.result.recommendation.product;
+              const isPerfume = project.form.productType === 'parfum';
+              const ProductIcon = isPerfume ? FlaskConical : Leaf;
+              return (
+                <article
+                  key={project.id}
+                  aria-labelledby={`project-${project.id}`}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-3xl border bg-white transition-shadow hover:shadow-lg hover:shadow-violet-950/5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-6">
+                    <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <span
+                        className={`flex size-10 items-center justify-center rounded-xl ${isPerfume ? 'bg-violet-50 text-violet-700' : 'bg-emerald-50 text-emerald-700'}`}
+                      >
+                        <ProductIcon aria-hidden="true" className="size-5" />
+                      </span>
+                      {isPerfume ? 'Parfum' : 'Arôme'}
+                    </div>
+                    <span
+                      className="rounded-full border border-violet-100 bg-violet-50 px-3 py-1 text-xs font-medium text-violet-800"
+                      aria-label={`${project.result.recommendation.match_score} % de correspondance`}
+                    >
+                      {project.result.recommendation.match_score} %{' '}
+                      <span className="font-normal">de correspondance</span>
                     </span>
                   </div>
-                  <CardTitle id={`project-${project.id}`}>
-                    {project.result.recommendation.product.name}
-                  </CardTitle>
-                  {project.form.clientName && (
-                    <p className="text-sm text-muted-foreground break-words">
-                      {project.form.clientName}
-                    </p>
-                  )}
-                  <time
-                    className="text-xs text-muted-foreground"
-                    dateTime={project.savedAt}
-                  >
-                    Enregistré le{' '}
-                    {new Date(project.savedAt).toLocaleString('fr-FR')}
-                  </time>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-4">
-                  <p className="line-clamp-3 break-words text-sm leading-6">
-                    {project.form.brief}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-1 flex-col gap-4 px-6 pb-5 pt-5">
+                    <div>
+                      <h3
+                        id={`project-${project.id}`}
+                        className="text-xl font-semibold leading-7 tracking-tight [overflow-wrap:anywhere]"
+                      >
+                        {product.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                        {project.form.clientName || 'Client non renseigné'}
+                      </p>
+                    </div>
+                    <div className="flex-1 rounded-xl bg-[#faf9f7] p-4">
+                      <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                        Le brief
+                      </p>
+                      <p className="line-clamp-3 text-sm leading-6 text-foreground/80 [overflow-wrap:anywhere]">
+                        {project.form.brief}
+                      </p>
+                    </div>
+                    <time
+                      dateTime={project.savedAt}
+                      className="flex items-center gap-2 text-xs text-muted-foreground"
+                    >
+                      <CalendarDays aria-hidden="true" className="size-3.5" />
+                      Enregistré le{' '}
+                      {new Date(project.savedAt).toLocaleDateString('fr-FR', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </time>
+                  </div>
+                  <div className="space-y-2 border-t px-5 py-4">
                     <Button
                       type="button"
-                      variant="outline"
-                      size="sm"
-                      className="cursor-pointer"
+                      className="w-full cursor-pointer rounded-xl bg-violet-700 text-white hover:bg-violet-800"
                       onClick={(event) => {
                         actionTrigger.current = event.currentTarget;
                         setSelected(project);
                       }}
                     >
                       <Eye aria-hidden="true" className="size-4" />
-                      Consulter
+                      Voir la recommandation
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="ml-auto size-4"
+                      />
                     </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="cursor-pointer"
-                      onClick={() => onResume(project.form)}
-                    >
-                      <SquarePen aria-hidden="true" className="size-4" />
-                      Reprendre ce brief
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="cursor-pointer text-destructive hover:text-destructive"
-                      onClick={(event) => {
-                        actionTrigger.current = event.currentTarget;
-                        setToDelete(project);
-                      }}
-                    >
-                      <Trash2 aria-hidden="true" className="size-4" />
-                      Supprimer
-                    </Button>
+                    <div className="flex items-center justify-between gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="min-w-0 cursor-pointer rounded-lg text-muted-foreground"
+                        onClick={() => onResume(project.form)}
+                      >
+                        <SquarePen aria-hidden="true" className="size-4" />
+                        Reprendre le brief
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Supprimer le projet ${product.name}`}
+                        title="Supprimer le projet"
+                        className="shrink-0 cursor-pointer rounded-lg text-muted-foreground hover:bg-red-50 hover:text-destructive"
+                        onClick={(event) => {
+                          actionTrigger.current = event.currentTarget;
+                          setToDelete(project);
+                        }}
+                      >
+                        <Trash2 aria-hidden="true" className="size-4" />
+                      </Button>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
-            </article>
-          ))}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
       )}
+
       <Dialog
         open={selected !== null}
         onOpenChange={(open) => {

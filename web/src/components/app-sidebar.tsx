@@ -77,6 +77,26 @@ export function AppSidebar({
         <nav aria-label="Informations sur l’application">
           <SidebarMenu>{item(pages[2])}</SidebarMenu>
         </nav>
+        <div
+          className="flex items-center gap-3 rounded-xl p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+          title="John Doe · john.doe@example.com · Profil de démonstration"
+        >
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-violet-800"
+            aria-hidden="true"
+          >
+            JD
+          </span>
+          <div className="min-w-0 group-data-[collapsible=icon]:sr-only">
+            <p className="truncate text-sm font-medium">John Doe</p>
+            <p className="truncate text-xs text-muted-foreground">
+              john.doe@example.com
+            </p>
+            <p className="mt-1 text-[10px] text-violet-700">
+              Profil de démonstration
+            </p>
+          </div>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );
