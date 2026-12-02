@@ -1,14 +1,16 @@
 # 0008. Nous conservons les projets dans le navigateur sans authentification
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-12-01
-- Décideurs : Adrien
+- Décideurs : Adrien Allard, Fadili Nassim, Ngapinsie Loick
+
+> Acceptation formalisée le 2026-12-02 par Adrien Allard. La date ci-dessus conserve la date de rédaction initiale.
 
 ## Contexte
 
 L’application publique fournit des recommandations à partir du cache. Les visiteurs doivent pouvoir tester sans compte et retrouver leurs briefs. L’onglet Projets était un emplacement sans fonctionnalité. Aucun besoin de partage entre appareils ni de gestion des accès n’est inclus dans ce ticket.
 
-L’ADR-0002 excluait l’historique du MVP initial ; cette proposition ajoute uniquement des sauvegardes locales à la demande de l’utilisateur. Le service Data et le cache de recommandations restent inchangés.
+L’ADR-0002 excluait l’historique du MVP initial ; cette décision ajoute uniquement des sauvegardes locales à la demande de l’utilisateur. Le service Data et le cache de recommandations restent inchangés.
 
 ## Options
 
@@ -18,7 +20,7 @@ L’ADR-0002 excluait l’historique du MVP initial ; cette proposition ajoute u
 
 ## Décision
 
-Nous choisissons l’option 2 comme proposition pour ce ticket, parce qu’elle permet de sauvegarder un brief sans imposer de connexion ni ajouter de service.
+Nous choisissons l’option 2, parce qu’elle permet de sauvegarder un brief sans imposer de connexion ni ajouter de service.
 
 `web/src/services/local-projects.ts` gère la clé `givaudan.projects.v1` avec un document `{version: 1, projects: [...]}`. Les lectures sont validées avec Zod, y compris les dates, identifiants, champs du formulaire, résultats et cohérence de l’univers. Un format inconnu ou invalide n’est jamais effacé ni remplacé automatiquement.
 

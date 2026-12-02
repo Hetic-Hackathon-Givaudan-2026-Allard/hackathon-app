@@ -8,20 +8,25 @@ Une décision structurante correspond à un fichier court, versionné avec le co
 
 | ADR                                         | Sujet                                                       | Statut   |
 | ------------------------------------------- | ----------------------------------------------------------- | -------- |
-| [0001](0001-environnement-developpement.md) | Environnement partagé avec VS Code et Dev Containers        | proposée |
-| [0002](0002-stack-et-responsabilites.md)    | MVP React et service FastAPI Data                           | proposée |
-| [0003](0003-contrat-api-openapi.md)         | Contrat HTTP documenté avec OpenAPI                         | proposée |
-| [0004](0004-service-data-simule.md)         | Service Data simulé avec Express et Compose                 | proposée |
-| [0005](0005-api-applicative.md)             | Relais applicatif Express vers Data                         | proposée |
-| [0006](0006-deploiement-render.md)          | Production React/Express et préparation Render              | proposée |
-| [0007](0007-cache-recommandations.md)       | Cache de recommandations réelles et démonstration autonome  | proposée |
-| [0008](0008-sauvegardes-locales.md)         | Sauvegarde des briefs et recommandations dans le navigateur | proposée |
+| [0001](0001-environnement-developpement.md) | Environnement partagé avec VS Code et Dev Containers        | acceptée |
+| [0002](0002-stack-et-responsabilites.md)    | Proposition initiale React appelant directement FastAPI     | rejetée  |
+| [0003](0003-contrat-api-openapi.md)         | Contrat HTTP documenté avec OpenAPI                         | acceptée |
+| [0004](0004-service-data-simule.md)         | Service Data simulé avec Express et Compose                 | acceptée |
+| [0005](0005-api-applicative.md)             | Relais applicatif Express vers Data                         | acceptée |
+| [0006](0006-deploiement-render.md)          | Production React/Express sur Render                         | acceptée |
+| [0007](0007-cache-recommandations.md)       | Cache de recommandations réelles et démonstration autonome  | acceptée |
+| [0008](0008-sauvegardes-locales.md)         | Sauvegarde et organisation des projets dans le navigateur   | acceptée |
+| [0009](0009-stack-frontend.md)              | Frontend React, TypeScript, Vite, Tailwind CSS et shadcn/ui | acceptée |
 
-L’[ADR-0002](0002-stack-et-responsabilites.md) décrit le socle React/FastAPI envisagé et l’[ADR-0004](0004-service-data-simule.md) le mock Express existant. Le frontend et le mock utilisent `/ask` avec contexte facultatif. L’[ADR-0003](0003-contrat-api-openapi.md) documente OpenAPI 0.6.0 pour `/ask`, avec contexte facultatif, validé avec Data le 2026-11-30 ; le frontend et le mock sont adaptés ; le raccordement Data reste à vérifier. Le statut proposé de l’ADR concerne la décision documentaire, distincte de cet accord sur le contrat. Voir [le document de transmission](../contrat-data.md).
+## Validation du 2026-12-02
 
-L’[ADR-0005](0005-api-applicative.md) propose et décrit le relais Express désormais implémenté entre React et Data ; il fait évoluer le choix initial d’appel direct de l’ADR-0002, qui reste au statut proposé.
+Adrien Allard formalise l’acceptation des décisions 0001 et 0003 à 0009. Les ADR antérieurs conservent leur date de rédaction et portent une mention d’acceptation datée. L’ADR-0002 reste consultable comme proposition initiale rejetée : son option d’appel direct à FastAPI n’a jamais été acceptée. Aucun statut historique d’acceptation n’est inventé.
 
-L'ADR reste au statut « proposée » tant que sa validation n'a pas été formalisée. La présence de composants dans le socle actuel ne vaut pas décision définitive de les conserver.
+Le choix frontend conservé est justifié séparément dans l’[ADR-0009](0009-stack-frontend.md). L’[ADR-0005](0005-api-applicative.md) définit React → Express → Data en mode direct. L’[ADR-0006](0006-deploiement-render.md) définit le service Render qui distribue React et l’API ; l’[ADR-0007](0007-cache-recommandations.md) permet une production autonome depuis le cache. L’[ADR-0008](0008-sauvegardes-locales.md) ajoute les projets locaux sans base serveur ni comptes.
+
+L’acceptation de l’[ADR-0003](0003-contrat-api-openapi.md) porte sur le contrat versionné dans [openapi.yaml](../../openapi.yaml), actuellement 0.6.0, et sa maintenance. L’accord Data sur les entrées `/ask` du 2026-11-30 reste distinct des extensions applicatives `/examples`, `provenance` et `cache_miss` ; voir [le document de transmission](../contrat-data.md).
+
+L’acceptation du mécanisme de cache ne vaut pas validation métier des dix exemples. Leur relecture par Data et Product reste à recueillir ; aucun état de relecture dans le JSON n’est changé par cette formalisation.
 
 ## Comment les utiliser
 
