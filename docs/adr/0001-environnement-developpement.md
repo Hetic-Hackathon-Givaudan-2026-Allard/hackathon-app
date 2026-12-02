@@ -1,16 +1,18 @@
 # 0001. Nous partageons l’environnement de développement avec VS Code et Dev Containers
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-11-08
 - Décideurs : Adrien Allard
+
+> Acceptation formalisée le 2026-12-02 par Adrien Allard. La date ci-dessus conserve la date de rédaction initiale.
 
 ## Contexte
 
 Le projet hackathon réunit des étudiants des mastères CTO/Tech Lead, Product et Data de HETIC. Le professeur demande un dépôt GitHub qui facilite l’installation des nouveaux membres et l’exécution du projet sur leur machine.
 
-Lors de la rédaction initiale, le sujet métier n’était pas encore connu. La stack MVP est maintenant décrite dans l’ADR-0002 ; le modèle IA reste à définir avec Data. Les compétences techniques et les configurations matérielles de l’ensemble des participants ne sont pas encore recensées. Aucun budget d’hébergement ni délai précis d’installation n’est documenté à ce stade.
+Lors de la rédaction initiale, le sujet métier n’était pas encore connu. La stack frontend retenue est décrite dans l’ADR-0009 et le relais applicatif dans l’ADR-0005 ; le modèle IA reste à définir avec Data. Les compétences techniques et les configurations matérielles de l’ensemble des participants ne sont pas encore recensées. Aucun budget d’hébergement ni délai précis d’installation n’est documenté à ce stade.
 
-Le dépôt contient déjà une configuration VS Code Dev Containers et Docker Compose. Le parcours VS Code fournit un conteneur de travail, installe les dépendances avec `npm ci` et démarre le mock Data séparément. Le frontend est lancé avec `npm run dev`. Le parcours autonome `docker compose up` lance le frontend et le mock sans VS Code, selon l’ADR-0004. PostgreSQL reste retiré.
+Le dépôt contient déjà une configuration VS Code Dev Containers et Docker Compose. Le parcours VS Code fournit un conteneur de travail, installe les dépendances avec `npm ci` et démarre l’API applicative et le mock Data séparément. Le frontend est lancé avec `npm run dev`. Le parcours autonome `docker compose up` lance le frontend, l’API applicative et le mock sans VS Code, selon l’ADR-0004. PostgreSQL reste retiré.
 
 ## Options
 
