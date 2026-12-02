@@ -27,10 +27,15 @@ export default function App() {
   return (
     <TooltipProvider>
       <Toaster richColors closeButton position="top-right" />
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={false}>
         <AppSidebar activePage={activePage} onNavigate={navigate} />
-        <SidebarInset>
-          <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4">
+        <SidebarInset className="ambient-surface isolate">
+          <div className="ambient-background" aria-hidden="true">
+            <div className="ambient-halo ambient-halo-first" />
+            <div className="ambient-halo ambient-halo-second" />
+            <div className="ambient-halo ambient-halo-third" />
+          </div>
+          <header className="flex h-16 shrink-0 items-center gap-3 px-4 sticky top-0 z-10 bg-[#faf9f7]/90 backdrop-blur-md border-b border-b-[#e6e2dc]">
             <SidebarTrigger aria-label="Ouvrir ou fermer la navigation" />
             <span className="text-sm font-medium">
               {pageTitles[activePage]}

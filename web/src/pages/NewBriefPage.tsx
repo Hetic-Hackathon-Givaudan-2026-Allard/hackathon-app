@@ -20,7 +20,6 @@ import {
   type NewBriefForm,
 } from '@/schemas/new-brief';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -30,7 +29,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -44,16 +42,17 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { CircleX, LoaderCircle, Save, Sparkles, X } from 'lucide-react';
-import { toast } from 'sonner';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  ArrowLeft,
+  ArrowUp,
+  ChevronDown,
+  CircleX,
+  LoaderCircle,
+  Save,
+  SlidersHorizontal,
+  Sparkles,
+} from 'lucide-react';
+import { toast } from 'sonner';
 
 function initialForm(): NewBriefForm {
   return {
@@ -89,10 +88,10 @@ function FieldError({
 }) {
   return errors[field] ? (
     <div
-      className="flex items-center gap-2 mt-1 text-sm text-destructive"
+      className="mt-3 flex items-start gap-2 text-sm text-destructive"
       role="alert"
     >
-      <CircleX className="h-4 w-4 text-destructive" />
+      <CircleX aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <p id={`${field}-error`} className="text-sm text-destructive">
         {errors[field]}
       </p>
@@ -132,6 +131,19 @@ export default function NewBriefPage({
   const request = useRef<AbortController | null>(null);
   const examplesSection = useRef<HTMLElement>(null);
   const submitButton = useRef<HTMLButtonElement>(null);
+  const resultTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (resultOpen) {
+      resultTitle.current?.focus();
+      window.scrollTo({ top: 0 });
+    }
+  }, [resultOpen]);
+  function returnToBrief() {
+    setResultOpen(false);
+    requestAnimationFrame(() =>
+      document.getElementById('client-brief')?.focus(),
+    );
+  }
   useEffect(
     () => () => {
       request.current?.abort();
@@ -257,64 +269,89 @@ export default function NewBriefPage({
     }
   }
 
+  const styleSummary = styleAxes.every(
+    (axis) => form.preferences[axis.key] === 5,
+  )
+    ? 'Profil équilibré · tous les critères à 5/10'
+    : styleAxes
+        .map((axis) => `${axis.label} ${form.preferences[axis.key]}`)
+        .join(' · ');
+  const contextCount = [
+    form.clientName,
+    form.market,
+    form.category,
+    form.clientType,
+  ].filter(Boolean).length;
+
+  if (resultOpen && recommendation?.status === 'success')
+    return (
+      <div className="mx-auto max-w-5xl space-y-8 pb-12">
+        <Button
+          variant="ghost"
+          onClick={returnToBrief}
+          className="-ml-3 text-muted-foreground"
+        >
+          <ArrowLeft aria-hidden="true" /> Modifier le brief
+        </Button>
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-700">
+            Une piste pour votre prochain rendez-vous
+          </p>
+          <h1
+            id="page-title"
+            ref={resultTitle}
+            tabIndex={-1}
+            className="text-3xl font-semibold tracking-tight outline-none sm:text-5xl"
+          >
+            Votre recommandation.
+          </h1>
+          <p className="max-w-2xl text-muted-foreground">
+            Un produit à découvrir, des arguments pour accompagner votre
+            échange.
+          </p>
+        </div>
+        <RecommendationResult result={recommendation} />
+        <div className="flex flex-col gap-4 rounded-2xl border bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <LocalStorageNotice />
+          <Button
+            disabled={saved}
+            onClick={handleSave}
+            className="shrink-0 rounded-full bg-violet-700 text-white hover:bg-violet-800"
+          >
+            <Save aria-hidden="true" />
+            {saved
+              ? 'Enregistré sur cet appareil'
+              : 'Enregistrer dans mes projets'}
+          </Button>
+        </div>
+      </div>
+    );
+
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-      <div className="flex flex-col gap-6">
-        <h1 id="page-title" className="text-2xl font-semibold tracking-tight">
-          Que Cherche votre client ?
+    <div
+      data-brief-universe={form.productType}
+      className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-3xl flex-col justify-center gap-6 py-8 sm:py-12"
+    >
+      <div className="mb-3 space-y-4 text-center">
+        <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-violet-100 bg-violet-50 text-violet-700">
+          <Sparkles aria-hidden="true" className="size-6" />
+        </span>
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-700">
+          De l’idée à la découverte
+        </p>
+        <h1
+          id="page-title"
+          className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
+        >
+          Que recherche votre client ?
         </h1>
-        <p className="text-muted-foreground">
-          Décrivez sa demande avec ses mots, puis ajustez le style. L'outil
-          propose le produit le plus adapté et explique pourquoi.
+        <p className="mx-auto max-w-lg text-sm leading-6 text-muted-foreground">
+          Quelques mots pour décrire son envie. Un profil pour donner la
+          direction.
         </p>
       </div>
-      {examples?.mode === 'cache' && (
-        <aside
-          role="note"
-          className="rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-950"
-        >
-          Mode démonstration : recommandations réelles précalculées. Choisissez
-          un exemple ; une modification de ses paramètres peut ne pas avoir de
-          réponse préchargée.
-        </aside>
-      )}
-      {examplesError && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Les exemples n’ont pas pu être chargés. Rechargez la page pour
-          réessayer.
-        </p>
-      )}
-      {examples && examples.examples.length > 0 && (
-        <section
-          ref={examplesSection}
-          tabIndex={-1}
-          aria-labelledby="demo-examples-title"
-          className="scroll-mt-6 rounded-2xl border p-5 space-y-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-        >
-          <h2 id="demo-examples-title" className="font-semibold">
-            Essayer un exemple
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Un exemple remplit le brief, le style et le contexte. Son choix ne
-            lance pas la recherche.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {examples.examples.map((example) => (
-              <Button
-                key={example.id}
-                type="button"
-                variant="outline"
-                className="rounded-full cursor-pointer"
-                onClick={() => updateForm(() => fromExample(example))}
-              >
-                {example.label}
-              </Button>
-            ))}
-          </div>
-        </section>
-      )}
       <form
-        className="flex flex-col gap-6 [--primary:#4e3cbb] [--primary-foreground:#fff] [--ring:#4e3cbb]"
+        className="flex flex-col gap-4 [--primary:#4e3cbb] [--primary-foreground:#fff] [--ring:#4e3cbb]"
         noValidate
         onSubmit={handleSubmit}
         onReset={() => {
@@ -332,16 +369,12 @@ export default function NewBriefPage({
           setAttempted(false);
         }}
       >
-        {Object.keys(errors).length > 0 && (
-          <p role="alert" className="text-sm text-destructive">
-            Complétez les informations indiquées avant de continuer.
-          </p>
-        )}
         <ToggleGroup
           type="single"
           variant="outline"
           value={form.productType}
           aria-label="Type de produit"
+          className="flex items-center justify-center gap-2 w-full"
           onValueChange={(value) => {
             if (value === 'parfum' || value === 'arome') {
               updateForm((previous) => ({
@@ -361,238 +394,277 @@ export default function NewBriefPage({
           </ToggleGroupItem>
         </ToggleGroup>
 
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <Card className="min-w-0 rounded-2xl py-6 md:py-8">
-            <CardHeader className="px-6 md:px-8">
-              <CardTitle>
-                <Label htmlFor="client-brief" className="text-lg font-semibold">
-                  La demande du client
-                </Label>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-8 px-6 md:px-8">
-              <Textarea
-                id="client-brief"
-                name="brief"
-                aria-required="true"
-                aria-invalid={!!errors.brief}
-                aria-describedby={errors.brief ? 'brief-error' : undefined}
-                placeholder="Décrivez les envies, les attentes et les contraintes de votre client…"
-                value={form.brief}
+        <div className="overflow-hidden rounded-3xl border border-violet-100 bg-white p-5 shadow-[0_12px_60px_-24px_rgba(78,60,187,0.3)] sm:p-7">
+          <Label htmlFor="client-brief" className="sr-only">
+            La demande du client
+          </Label>
+          <Textarea
+            id="client-brief"
+            name="brief"
+            aria-required="true"
+            aria-invalid={!!errors.brief}
+            aria-describedby={errors.brief ? 'brief-error' : undefined}
+            placeholder="Décrivez les envies, les attentes et les contraintes de votre client…"
+            value={form.brief}
+            onChange={(event) =>
+              updateForm((previous) => ({
+                ...previous,
+                brief: event.target.value,
+              }))
+            }
+            className="min-h-36 resize-y  border-0 bg-transparent p-0 text-base leading-7 shadow-none focus-visible:ring-0 md:text-base"
+          />
+          <FieldError field="brief" errors={errors} />
+        </div>
+        <details
+          className="group rounded-2xl border bg-white px-5 py-4"
+          open={
+            Object.keys(errors).some((key) => key.startsWith('preferences.')) ||
+            undefined
+          }
+        >
+          <summary className="flex cursor-pointer list-none items-center gap-3">
+            <SlidersHorizontal
+              className="size-4 shrink-0 text-violet-700"
+              aria-hidden="true"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">
+                Profil recherché
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                {styleSummary}
+              </span>
+            </span>
+            <ChevronDown
+              className="size-4 shrink-0 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <fieldset className="mt-6 min-w-0">
+            <legend className="sr-only">Profil de style</legend>
+            <div className="flex flex-col gap-7">
+              {styleAxes.map((axis) => (
+                <div
+                  key={axis.key}
+                  className="grid grid-cols-[1fr_auto] items-center gap-4 sm:grid-cols-[100px_minmax(0,1fr)_48px]"
+                >
+                  <span
+                    id={`${axis.key}-label`}
+                    className="text-sm font-medium"
+                  >
+                    {axis.label}
+                  </span>
+                  <Slider
+                    name={axis.key}
+                    aria-label={axis.label}
+                    aria-invalid={!!errors[`preferences.${axis.key}`]}
+                    aria-describedby={
+                      errors[`preferences.${axis.key}`]
+                        ? `preferences.${axis.key}-error`
+                        : undefined
+                    }
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={[form.preferences[axis.key]]}
+                    onValueChange={([value]) =>
+                      updateForm((previous) => ({
+                        ...previous,
+                        preferences: {
+                          ...previous.preferences,
+                          [axis.key]: value,
+                        },
+                      }))
+                    }
+                    className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto"
+                  />
+                  <output
+                    className="col-start-2 row-start-1 text-right text-sm text-muted-foreground tabular-nums sm:col-start-3 sm:row-start-auto"
+                    aria-labelledby={`${axis.key}-label`}
+                  >
+                    {form.preferences[axis.key]} / 10
+                  </output>
+                  <FieldError
+                    field={`preferences.${axis.key}`}
+                    errors={errors}
+                  />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </details>
+        <details
+          className="group rounded-2xl border bg-white px-5 py-4"
+          open={
+            ['clientName', 'market', 'category', 'clientType'].some(
+              (key) => !!errors[key],
+            ) || undefined
+          }
+        >
+          <summary className="flex cursor-pointer list-none items-center gap-3">
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">
+                Contexte du client{' '}
+                <span className="font-normal text-muted-foreground">
+                  · facultatif
+                </span>
+              </span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {contextCount
+                  ? `${contextCount} information(s) renseignée(s)`
+                  : 'Marché, catégorie et informations client'}
+              </span>
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="mt-5 grid gap-x-5 gap-y-6 border-t pt-5 sm:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
+              <Label htmlFor="client-name">Nom du client</Label>
+              <Input
+                id="client-name"
+                name="client_name"
+                aria-invalid={!!errors.clientName}
+                aria-describedby={
+                  errors.clientName ? 'clientName-error' : undefined
+                }
+                placeholder="Nom de l’entreprise ou de la marque"
+                value={form.clientName}
                 onChange={(event) =>
                   updateForm((previous) => ({
                     ...previous,
-                    brief: event.target.value,
+                    clientName: event.target.value,
                   }))
                 }
-                className="min-h-40 resize-y rounded-xl text-base md:text-base"
+                className="h-12 rounded-xl bg-muted/20 px-4"
               />
-              <FieldError field="brief" errors={errors} />
-              <Separator />
-              <fieldset className="min-w-0">
-                <legend className="mb-6 text-lg font-semibold">
-                  Profil de style
-                </legend>
-                <div className="flex flex-col gap-7">
-                  {styleAxes.map((axis) => (
-                    <div
-                      key={axis.key}
-                      className="grid grid-cols-[1fr_auto] items-center gap-4 sm:grid-cols-[100px_minmax(0,1fr)_48px]"
-                    >
-                      <span
-                        id={`${axis.key}-label`}
-                        className="text-sm font-medium"
-                      >
-                        {axis.label}
-                      </span>
-                      <Slider
-                        name={axis.key}
-                        aria-label={axis.label}
-                        aria-invalid={!!errors[`preferences.${axis.key}`]}
-                        aria-describedby={
-                          errors[`preferences.${axis.key}`]
-                            ? `preferences.${axis.key}-error`
-                            : undefined
-                        }
-                        min={0}
-                        max={10}
-                        step={1}
-                        value={[form.preferences[axis.key]]}
-                        onValueChange={([value]) =>
-                          updateForm((previous) => ({
-                            ...previous,
-                            preferences: {
-                              ...previous.preferences,
-                              [axis.key]: value,
-                            },
-                          }))
-                        }
-                        className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto"
-                      />
-                      <output
-                        className="col-start-2 row-start-1 text-right text-sm text-muted-foreground tabular-nums sm:col-start-3 sm:row-start-auto"
-                        aria-labelledby={`${axis.key}-label`}
-                      >
-                        {form.preferences[axis.key]} / 10
-                      </output>
-                      <FieldError
-                        field={`preferences.${axis.key}`}
-                        errors={errors}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </fieldset>
-            </CardContent>
-          </Card>
-
-          <Card className="min-w-0 rounded-2xl py-6 md:py-8">
-            <CardHeader className="px-6 md:px-8">
-              <CardTitle className="text-lg font-semibold">
-                Contexte du client — facultatif
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-6 px-6 md:px-8">
-              <p className="text-sm text-muted-foreground">
-                Précisez le contexte pour affiner la recommandation. Le nom du
-                client reste dans l’application.
+              <FieldError field="clientName" errors={errors} />
+              <p className="text-xs leading-5 text-muted-foreground">
+                Ce nom sert à identifier vos sauvegardes. Il reste dans
+                l’application et n’est pas envoyé au service Data.
               </p>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="client-name">Nom du client</Label>
-                <Input
-                  id="client-name"
-                  name="client_name"
-                  aria-invalid={!!errors.clientName}
-                  aria-describedby={
-                    errors.clientName ? 'clientName-error' : undefined
-                  }
-                  placeholder="Nom de l’entreprise ou de la marque"
-                  value={form.clientName}
-                  onChange={(event) =>
-                    updateForm((previous) => ({
-                      ...previous,
-                      clientName: event.target.value,
-                    }))
-                  }
-                  className="h-11 rounded-xl"
-                />
-                <FieldError field="clientName" errors={errors} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="target-market">Marché visé</Label>
-                <Select
-                  name="region"
-                  value={form.market}
-                  onValueChange={(market) =>
-                    updateForm((previous) => ({
-                      ...previous,
-                      market: market === 'not_specified' ? '' : market,
-                    }))
-                  }
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <Label htmlFor="target-market">Marché visé</Label>
+              <Select
+                name="region"
+                value={form.market}
+                onValueChange={(market) =>
+                  updateForm((previous) => ({
+                    ...previous,
+                    market: market === 'not_specified' ? '' : market,
+                  }))
+                }
+              >
+                <SelectTrigger
+                  id="target-market"
+                  aria-invalid={!!errors.market}
+                  aria-describedby={errors.market ? 'market-error' : undefined}
+                  className="min-h-12 w-full min-w-0 rounded-xl bg-muted/20 px-4 py-3 text-left whitespace-normal data-[size=default]:h-auto [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:line-clamp-none"
                 >
-                  <SelectTrigger
-                    id="target-market"
-                    aria-invalid={!!errors.market}
-                    aria-describedby={
-                      errors.market ? 'market-error' : undefined
-                    }
-                    className="h-11 w-full rounded-xl"
-                  >
-                    <SelectValue placeholder="Sélectionner un marché" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="not_specified">Non précisé</SelectItem>
-                    {markets.map((market) => (
-                      <SelectItem key={market} value={market}>
-                        {market}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FieldError field="market" errors={errors} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="product-category">Catégorie de produit</Label>
-                <Select
-                  name="category"
-                  value={form.category}
-                  onValueChange={(category) =>
-                    updateForm((previous) => ({
-                      ...previous,
-                      category: category === 'not_specified' ? '' : category,
-                    }))
-                  }
-                >
-                  <SelectTrigger
-                    id="product-category"
-                    aria-invalid={!!errors.category}
-                    aria-describedby={
-                      errors.category ? 'category-error' : undefined
-                    }
-                    className="h-11 w-full rounded-xl"
-                  >
-                    <SelectValue placeholder="Sélectionner une catégorie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="not_specified">Non précisée</SelectItem>
-                    {categories[form.productType].map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {category}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FieldError field="category" errors={errors} />
-              </div>
-              <fieldset className="min-w-0">
-                <legend className="mb-3 text-sm font-medium">
-                  Type de client
-                </legend>
-                <ToggleGroup
-                  type="single"
-                  variant="outline"
-                  value={form.clientType}
-                  id="client-type"
-                  tabIndex={-1}
-                  aria-label="Type de client"
-                  aria-invalid={!!errors.clientType}
-                  aria-describedby={
-                    errors.clientType ? 'clientType-error' : undefined
-                  }
-                  className="flex-wrap justify-start"
-                  onValueChange={(clientType) => {
-                    updateForm((previous) => ({ ...previous, clientType }));
-                  }}
-                >
-                  {clientTypes.map((type) => (
-                    <ToggleGroupItem
-                      type="button"
-                      key={type}
-                      value={type}
-                      className={pillClass}
-                    >
-                      {type}
-                    </ToggleGroupItem>
+                  <SelectValue placeholder="Sélectionner un marché" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="not_specified">Non précisé</SelectItem>
+                  {markets.map((market) => (
+                    <SelectItem key={market} value={market}>
+                      {market}
+                    </SelectItem>
                   ))}
-                </ToggleGroup>
-                <FieldError field="clientType" errors={errors} />
-              </fieldset>
-              <aside className="rounded-xl bg-primary/10 p-4 text-sm leading-relaxed">
-                <p className="mb-1 font-semibold text-primary">Astuce</p>
-                <p>
-                  Plus le brief est précis, plus la recommandation est
-                  pertinente. Vous pourrez toujours l’ajuster ensuite.
-                </p>
-              </aside>
-            </CardContent>
-          </Card>
-        </div>
+                </SelectContent>
+              </Select>
+              <FieldError field="market" errors={errors} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <Label htmlFor="product-category">Catégorie de produit</Label>
+              <Select
+                name="category"
+                value={form.category}
+                onValueChange={(category) =>
+                  updateForm((previous) => ({
+                    ...previous,
+                    category: category === 'not_specified' ? '' : category,
+                  }))
+                }
+              >
+                <SelectTrigger
+                  id="product-category"
+                  aria-invalid={!!errors.category}
+                  aria-describedby={
+                    errors.category ? 'category-error' : undefined
+                  }
+                  className="min-h-12 w-full min-w-0 rounded-xl bg-muted/20 px-4 py-3 text-left whitespace-normal data-[size=default]:h-auto [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:line-clamp-none"
+                >
+                  <SelectValue placeholder="Sélectionner une catégorie" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="not_specified">Non précisée</SelectItem>
+                  {categories[form.productType].map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldError field="category" errors={errors} />
+            </div>
+            <fieldset className="min-w-0 border-t pt-5 sm:col-span-2">
+              <legend className="float-left mb-3 w-full text-sm font-medium">
+                Type de client
+              </legend>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={form.clientType}
+                id="client-type"
+                tabIndex={-1}
+                aria-label="Type de client"
+                aria-invalid={!!errors.clientType}
+                aria-describedby={
+                  errors.clientType ? 'clientType-error' : undefined
+                }
+                className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3"
+                onValueChange={(clientType) => {
+                  updateForm((previous) => ({ ...previous, clientType }));
+                }}
+              >
+                {clientTypes.map((type) => (
+                  <ToggleGroupItem
+                    type="button"
+                    key={type}
+                    value={type}
+                    className="h-auto min-h-12 w-full cursor-pointer rounded-xl px-3 py-3 text-center text-sm leading-5 whitespace-normal data-[state=on]:border-primary data-[state=on]:bg-primary/10 data-[state=on]:text-primary"
+                  >
+                    {type}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                Un seul choix. Cliquez à nouveau sur le type sélectionné pour le
+                retirer.
+              </p>
+              <FieldError field="clientType" errors={errors} />
+            </fieldset>
+          </div>
+        </details>
+        {Object.keys(errors).length > 0 && (
+          <p
+            role="alert"
+            className="text-sm text-destructive flex items-center"
+          >
+            <CircleX aria-hidden="true" className="size-4 inline-block mr-2" />
+            Complétez les informations indiquées avant de continuer.
+          </p>
+        )}
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button
             ref={submitButton}
             disabled={pending}
             type="submit"
-            className="cursor-pointer h-12 rounded-xl px-6"
+            className="cursor-pointer h-12 rounded-full px-6 sm:ml-auto"
           >
             {pending && (
               <LoaderCircle
@@ -600,17 +672,67 @@ export default function NewBriefPage({
                 className="size-4 animate-spin motion-reduce:animate-none"
               />
             )}
-            {pending ? 'Recherche en cours…' : 'Trouver le meilleur Produit'}
+            {pending ? 'Recherche en cours…' : 'Découvrir la recommandation'}
+            {!pending && <ArrowUp className="size-4" aria-hidden="true" />}
           </Button>
           <Button
             type="reset"
             variant="outline"
-            className="h-12 rounded-xl px-6 cursor-pointer"
+            className="h-12 rounded-full px-6 cursor-pointer"
           >
             Effacer
           </Button>
         </div>
       </form>
+      {examples?.mode === 'cache' && (
+        <p
+          role="note"
+          className="text-center text-xs leading-5 text-muted-foreground"
+        >
+          Démonstration · réponses précalculées. Utilisez un exemple pour
+          découvrir une recommandation disponible.
+        </p>
+      )}
+      {examplesError && (
+        <p role="status" className="text-center text-sm text-muted-foreground">
+          Les exemples n’ont pas pu être chargés. Rechargez la page pour
+          réessayer.
+        </p>
+      )}
+      {examples && examples.examples.length > 0 && (
+        <section
+          ref={examplesSection}
+          tabIndex={-1}
+          aria-labelledby="demo-examples-title"
+          className="scroll-mt-6 space-y-3 rounded-xl text-center focus-visible:outline-2 focus-visible:outline-violet-600"
+        >
+          <h2
+            id="demo-examples-title"
+            className="text-xs text-muted-foreground"
+          >
+            Un peu d’inspiration ? Ces exemples remplissent les critères sans
+            lancer la recherche.
+          </h2>
+          <div className="flex flex-wrap justify-center gap-2">
+            {examples.examples
+              .filter(
+                (example) =>
+                  fromExample(example).productType === form.productType,
+              )
+              .map((example) => (
+                <Button
+                  key={example.id}
+                  type="button"
+                  variant="ghost"
+                  className="h-auto max-w-full whitespace-normal rounded-full border border-dashed px-3 py-2 text-xs font-normal text-muted-foreground hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800"
+                  onClick={() => updateForm(() => fromExample(example))}
+                >
+                  {example.label}
+                </Button>
+              ))}
+          </div>
+        </section>
+      )}
       <section
         aria-label="Résultat de la recommandation"
         aria-live="polite"
@@ -649,7 +771,7 @@ export default function NewBriefPage({
               signifie pas qu’aucun produit ne correspond à votre besoin.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
+          <AlertDialogFooter className="flex !justify-between gap-2">
             <AlertDialogCancel
               onClick={() => {
                 cacheMissTarget.current = 'brief';
@@ -667,76 +789,6 @@ export default function NewBriefPage({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Dialog open={resultOpen} onOpenChange={setResultOpen}>
-        <DialogContent
-          className="flex max-h-[90dvh] w-[92vw] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-3xl"
-          showCloseButton={false}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            submitButton.current?.focus();
-          }}
-        >
-          <DialogHeader className="relative shrink-0 border-b px-5 py-5 pr-14 text-left sm:px-7 sm:pr-16">
-            <div className="mb-2 flex items-center gap-2 text-xs font-medium text-[#4e3cbb]">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              Votre sélection
-            </div>
-            <DialogTitle className="text-xl font-semibold tracking-tight">
-              Votre recommandation
-            </DialogTitle>
-            <DialogDescription className="text-sm leading-6">
-              {recommendation?.status === 'success' &&
-              recommendation.provenance.source === 'cache'
-                ? 'Recommandation précalculée à partir du service Data.'
-                : recommendation?.status === 'success' &&
-                    recommendation.provenance.source === 'mock'
-                  ? 'Aperçu de démonstration · Produit fictif et score simulé.'
-                  : 'Recommandation reçue en direct du service Data.'}
-            </DialogDescription>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Fermer la recommandation"
-              className="absolute right-4 top-5 rounded-full text-muted-foreground"
-              onClick={() => setResultOpen(false)}
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Button>
-          </DialogHeader>
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
-            {recommendation?.status === 'success' && (
-              <RecommendationResult result={recommendation} />
-            )}
-          </div>
-          <DialogFooter className="m-0 shrink-0 rounded-none border-t bg-muted/25 px-5 py-4 sm:px-7">
-            <div className="flex w-full flex-col gap-3">
-              <LocalStorageNotice />
-              <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={saved}
-                  className="cursor-pointer"
-                  onClick={handleSave}
-                >
-                  <Save className="size-4" aria-hidden="true" />
-                  {saved
-                    ? 'Enregistré sur cet appareil'
-                    : 'Enregistrer sur cet appareil'}
-                </Button>
-                <Button
-                  type="button"
-                  className="cursor-pointer bg-[#4e3cbb] text-white hover:bg-[#40309e]"
-                  onClick={() => setResultOpen(false)}
-                >
-                  Revenir au brief
-                </Button>
-              </div>
-            </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
