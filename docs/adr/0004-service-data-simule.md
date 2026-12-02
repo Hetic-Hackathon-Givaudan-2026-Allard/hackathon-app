@@ -1,8 +1,10 @@
 # 0004. Nous simulons le service Data avec Express dans un conteneur dédié
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-11-12
-- Décideurs : Adrien ;
+- Décideurs : Adrien Allard, Bengaly Bakary, TOUNKARA Donna
+
+> Acceptation formalisée le 2026-12-02 par Adrien Allard. La date ci-dessus conserve la date de rédaction initiale.
 
 > Mise à jour du 2026-11-30 : les mentions de `/ask` ci-dessous décrivent le socle historique. Le contrat OpenAPI 0.4.1, validé avec Data le 2026-11-30, conserve `/ask` avec un nouveau format et un contexte facultatif ; il est désormais implémenté par le frontend et le mock. Voir [ADR-0003](0003-contrat-api-openapi.md) et [le contrat à transmettre](../contrat-data.md). Le contexte est facultatif et transmis uniquement si renseigné ; le nom du client reste local. L’[ADR-0005](0005-api-applicative.md) décrit désormais le relais applicatif ; les paragraphes ci-dessous conservent le choix initial pour son contexte historique.
 
@@ -10,7 +12,7 @@
 
 Le frontend doit afficher les recommandations sans dépendre de la machine Data ni du tunnel ngrok. Le contrat versionné dans [openapi.yaml](../../openapi.yaml) prévoit `GET /health` et `POST /ask`, avec les réponses `success`, `no_match` et une enveloppe d’erreur. Le lancement `docker compose up` doit permettre de parcourir la chaîne écran → API → données de démonstration → écran.
 
-Les champs du contexte client supplémentaires restent locaux, car le contrat Data ne prévoit que le type de produit, le brief, les préférences et la région. Le contrat actuel et l’interface acceptent les préférences de 0 à 10. Le service Data réel et son calcul de pertinence restent sous la responsabilité de l’équipe Data.
+Le contrat actuel accepte la région, la catégorie et le type de client facultatifs ; le nom du client reste local. Le contrat actuel et l’interface acceptent les préférences de 0 à 10. Le service Data réel et son calcul de pertinence restent sous la responsabilité de l’équipe Data.
 
 ## Options
 
@@ -22,11 +24,11 @@ Les champs du contexte client supplémentaires restent locaux, car le contrat Da
 
 Nous choisissons l’option 3 pour le développement local. `tools/data-mock/app.mjs` expose les deux routes, valide les entrées avec Zod et retourne des produits fictifs adaptés au type parfum/arôme, avec un score fixe de 85 %. Il n’appelle ni IA ni base de données.
 
-`compose.yaml` lance `data-mock` et `web` par défaut. Le frontend attend la santé du mock au démarrage. Le conteneur de travail `dev` reste disponible via son profil, et VS Code démarre `dev` et `data-mock` sans lancer un deuxième frontend.
+`compose.yaml` lance `web`, `app-api` et `data-mock` par défaut. Le frontend attend la santé de l’API applicative au démarrage. Le conteneur de travail `dev` reste disponible via son profil, et VS Code démarre `dev`, `app-api` et `data-mock` sans lancer un deuxième frontend.
 
-Le frontend appelle directement l’URL `VITE_DATA_API_URL`. Avec un service conforme au contrat historique, passer au service réel consiste à modifier cette URL et le mode d’affichage, puis redémarrer Vite. Le service Data examiné ne respecte pas ce format : une adaptation est nécessaire ; Express ne relaie pas les requêtes vers ngrok. Le service réel doit configurer CORS pour l’origine du frontend.
+Le frontend appelle l’API applicative via `VITE_APP_API_URL` en développement. En mode `direct`, celle-ci cible le mock ou FastAPI selon `DATA_API_URL`, conservée côté serveur, conformément à l’[ADR-0005](0005-api-applicative.md). Le mock reste distinct du relais. Le navigateur n’appelle plus directement FastAPI.
 
-Les scénarios `[sans-resultat]`, `[erreur]` et `[lent]` (succès après environ 3 secondes) permettent de vérifier les états sans correspondance, indisponibilité et chargement. Le délai normal du mock est d’environ 600 ms ; le contrat des réponses est inchangé. Le mock choisit localement les codes HTTP 422, 413, 503 et 500 ; ces codes ne préjugent pas de ceux du service Data, qui restent à confirmer. Un bandeau identifie la simulation et les résultats contiennent une limite explicite.
+Les scénarios `[sans-resultat]`, `[erreur]` et `[lent]` (succès après environ 3 secondes) permettent de vérifier les états sans correspondance, indisponibilité et chargement. Le délai normal du mock est d’environ 600 ms ; le contrat des réponses est inchangé. Le mock choisit localement les codes HTTP 422, 413, 503 et 500 ; les codes 422 et 503 sont désormais convenus dans le contrat Data, tandis que le relais documente ses erreurs propres. La provenance du résultat identifie la simulation et les résultats contiennent une limite explicite.
 
 ## Conséquences
 

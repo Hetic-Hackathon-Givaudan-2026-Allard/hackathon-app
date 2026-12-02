@@ -1,8 +1,10 @@
 # 0007. Nous servons des recommandations réelles précalculées depuis un cache versionné
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-12-01
-- Décideurs : Adrien ; relecture Data et Product à recueillir
+- Décideurs : Adrien Allard, Bengaly Bakary, TOUNKARA Donna
+
+> Acceptation formalisée le 2026-12-02 par Adrien Allard. La date ci-dessus conserve la date de rédaction initiale.
 
 ## Contexte
 
@@ -19,7 +21,7 @@ Les cas Product ne sont pas encore validés. Adrien autorise dix cas fictifs pro
 
 ## Décision
 
-Nous choisissons l’option 3 comme proposition parce qu’elle rend le parcours public indépendant de la machine Data sans ajouter de service.
+Nous choisissons l’option 3 parce qu’elle rend le parcours public indépendant de la machine Data sans ajouter de service.
 
 La commande `npm run cache:generate` appelle le vrai service et valide toutes les réponses avant de remplacer atomiquement `api/cache/recommendations.json`. Elle ne fabrique pas d’arguments et refuse un service explicitement identifié comme mock. Les versions fournies dans `versions.json` doivent être vérifiées lors de la relecture : elles ne sont pas certifiées par l’API Data.
 
@@ -29,7 +31,7 @@ Express charge le fichier une fois au démarrage. En mode `cache`, il n’effect
 
 `GET /examples` fournit les entrées nécessaires au préremplissage intégral du formulaire. `provenance` indique `cache`, `direct` ou `mock` pour les résultats ; le frontend l’affiche sans la déduire d’une variable de build. [openapi.yaml](../../openapi.yaml), version 0.6.0, documente ces extensions du contrat applicatif sans changer les entrées FastAPI.
 
-La procédure et les limites sont dans [docs/cache-recommandations.md](../cache-recommandations.md). Le passage en production reste soumis à la relecture humaine du jeu de démonstration ; le code ne prétend pas que cette validation a déjà eu lieu.
+La procédure et les limites sont dans [docs/cache-recommandations.md](../cache-recommandations.md). L’acceptation porte sur le mécanisme technique, déjà utilisé dans la démonstration publique. Elle ne vaut pas validation métier des dix cas : leur relecture humaine par Data et Product reste à recueillir et les états de relecture du JSON ne sont pas modifiés par cet ADR.
 
 ## Conséquences
 

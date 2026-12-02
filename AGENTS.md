@@ -17,17 +17,17 @@
 
 ## Décisions
 
-- `docs/adr/0002-stack-et-responsabilites.md` décrit le choix initial ; `docs/adr/0005-api-applicative.md` propose désormais React vers Express applicatif puis FastAPI ; le mock Express dédié est documenté dans `docs/adr/0004-service-data-simule.md`.
+- `docs/adr/0002-stack-et-responsabilites.md` conserve la proposition initiale rejetée ; `docs/adr/0009-stack-frontend.md` justifie le frontend retenu et `docs/adr/0005-api-applicative.md` définit React vers Express applicatif puis FastAPI ; le mock Express dédié est documenté dans `docs/adr/0004-service-data-simule.md`.
 - `openapi.yaml` version 0.6.0 décrit le contrat validé avec Data pour `GET /health` et `POST /ask`, documenté dans `docs/contrat-data.md` ; le frontend appelle `api/app.mjs`, qui valide puis lit le cache, ou relaie vers `tools/data-mock/app.mjs` ou Data en mode direct ; ils implémentent `/ask` avec contexte facultatif ; suivre `docs/adr/0003-contrat-api-openapi.md` pour le maintenir.
 - Suivre le modèle et le registre de `docs/adr/README.md` ; proposer un remplacement avant de modifier une décision acceptée.
 
 - `.env.example` configure `DATA_API_URL` et `DATA_API_TIMEOUT_MS` côté serveur ; `web/.env.example` configure `VITE_APP_API_URL` ; la provenance cache/direct/mock vient de l’API ; ne placer aucun secret dans `VITE_*`.
 
-- `docs/adr/0006-deploiement-render.md` propose Express servant `web/dist/` ; `render.yaml` prépare le service gratuit sur `main` sans publier automatiquement depuis cette session.
+- `docs/adr/0006-deploiement-render.md` retient Express servant `web/dist/` ; `render.yaml` prépare le service gratuit sur `main` sans publier automatiquement depuis cette session.
 
 - `docs/adr/0007-cache-recommandations.md` décrit `api/cache/recommendations.json` ; générer avec `npm run cache:generate`, faire relire Data/Product et ne pas modifier les réponses à la main. `RECOMMENDATION_MODE=cache` n’appelle jamais Data.
 
-- `docs/adr/0008-sauvegardes-locales.md` propose les projets locaux : `web/src/services/local-projects.ts` valide `givaudan.projects.v1` ; conserver les données invalides, confirmer les suppressions et garder la sauvegarde hors des appels Data.
+- `docs/adr/0008-sauvegardes-locales.md` définit les projets locaux : `web/src/services/local-projects.ts` valide `givaudan.projects.v1` ; conserver les données invalides, confirmer les suppressions et garder la sauvegarde hors des appels Data.
 
 ## À ne pas faire
 
