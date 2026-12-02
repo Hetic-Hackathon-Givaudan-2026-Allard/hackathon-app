@@ -127,6 +127,10 @@ export default function NewBriefPage({
   const [resultOpen, setResultOpen] = useState(false);
   const [cacheMissOpen, setCacheMissOpen] = useState(false);
   const cacheMissTarget = useRef<'brief' | 'examples'>('brief');
+  const [examplesHighlighted, setExamplesHighlighted] = useState(false);
+  const examplesTitle = useRef<HTMLHeadingElement>(null);
+  const examplesFrame = useRef<number | null>(null);
+  const highlightTimer = useRef<number | null>(null);
   const [recommendation, setRecommendation] =
     useState<RecommendationResponse | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -149,6 +153,10 @@ export default function NewBriefPage({
     () => () => {
       request.current?.abort();
       toast.dismiss('recommendation-error');
+      if (examplesFrame.current !== null)
+        cancelAnimationFrame(examplesFrame.current);
+      if (highlightTimer.current !== null)
+        window.clearTimeout(highlightTimer.current);
     },
     [],
   );
@@ -182,15 +190,31 @@ export default function NewBriefPage({
   }
 
   function showExamples() {
-    const section = examplesSection.current;
-    if (!section) return;
-    section.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth',
-      block: 'start',
+    if (examplesFrame.current !== null)
+      cancelAnimationFrame(examplesFrame.current);
+    if (highlightTimer.current !== null)
+      window.clearTimeout(highlightTimer.current);
+    setExamplesHighlighted(true);
+    // Wait until Radix has removed the modal and released its scroll lock.
+    examplesFrame.current = requestAnimationFrame(() => {
+      examplesFrame.current = requestAnimationFrame(() => {
+        examplesFrame.current = null;
+        const section = examplesSection.current;
+        if (!section) return;
+        examplesTitle.current?.focus({ preventScroll: true });
+        section.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'instant'
+            : 'smooth',
+          block: 'start',
+        });
+        highlightTimer.current = window.setTimeout(() => {
+          setExamplesHighlighted(false);
+          highlightTimer.current = null;
+        }, 6000);
+      });
     });
-    section.focus({ preventScroll: true });
   }
 
   function cancelSearch() {
@@ -761,15 +785,24 @@ export default function NewBriefPage({
           ref={examplesSection}
           tabIndex={-1}
           aria-labelledby="demo-examples-title"
-          className="scroll-mt-6 space-y-3 rounded-xl text-center focus-visible:outline-2 focus-visible:outline-violet-600"
+          className={`scroll-mt-24 space-y-3 rounded-2xl border p-5 text-center transition-colors duration-500 motion-reduce:transition-none ${examplesHighlighted ? 'border-violet-300 bg-violet-50 ring-2 ring-violet-200/70' : 'border-transparent'}`}
         >
           <h2
             id="demo-examples-title"
-            className="text-xs text-muted-foreground"
+            ref={examplesTitle}
+            tabIndex={-1}
+            className={`rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-600 ${examplesHighlighted ? 'text-sm font-semibold text-violet-950' : 'text-xs text-muted-foreground'}`}
           >
-            Un peu d’inspiration ? Ces exemples remplissent les critères sans
-            lancer la recherche.
+            {examplesHighlighted
+              ? `Choisissez un exemple ${form.productType === 'parfum' ? 'de parfum' : 'd’arôme'} pour essayer la démonstration`
+              : 'Un peu d’inspiration ? Ces exemples remplissent les critères sans lancer la recherche.'}
           </h2>
+          {examplesHighlighted && (
+            <p className="text-sm leading-6 text-violet-900">
+              Choisir un exemple remplace les critères du formulaire, sans
+              lancer la recherche.
+            </p>
+          )}
           <div className="flex flex-wrap justify-center gap-2">
             {examples.examples
               .filter(
@@ -782,7 +815,13 @@ export default function NewBriefPage({
                   type="button"
                   variant="ghost"
                   className="h-auto max-w-full whitespace-normal rounded-full border border-dashed px-3 py-2 text-xs font-normal text-muted-foreground hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800"
-                  onClick={() => updateForm(() => fromExample(example))}
+                  onClick={() => {
+                    setExamplesHighlighted(false);
+                    updateForm(() => fromExample(example));
+                    requestAnimationFrame(() =>
+                      document.getElementById('client-brief')?.focus(),
+                    );
+                  }}
                 >
                   {example.label}
                 </Button>
@@ -816,8 +855,9 @@ export default function NewBriefPage({
               signifie pas qu’aucun produit ne correspond à votre besoin.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex !justify-between gap-2">
+          <AlertDialogFooter className="min-w-0 flex-col-reverse gap-2 sm:flex-col-reverse">
             <AlertDialogCancel
+              className="h-auto min-h-11 w-full min-w-0 whitespace-normal px-3 py-2 text-center"
               onClick={() => {
                 cacheMissTarget.current = 'brief';
               }}
@@ -825,11 +865,12 @@ export default function NewBriefPage({
               Modifier ma demande
             </AlertDialogCancel>
             <AlertDialogAction
+              className="h-auto min-h-11 w-full min-w-0 whitespace-normal px-3 py-2 text-center"
               onClick={() => {
                 cacheMissTarget.current = 'examples';
               }}
             >
-              Voir les exemples
+              Choisir un exemple disponible
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
