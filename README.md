@@ -149,3 +149,11 @@ L’onglet **Informations** remplace l’ancienne page Réglages. `web/src/pages
 ### Prototype de navigation
 
 La sidebar est repliée par défaut ; elle donne accès à Nouveau Brief, Projets et Informations. Son pied affiche John Doe et une adresse fictive, signalés comme profil de démonstration : aucune authentification n’est ajoutée. Le brief est au centre du parcours, les exemples sont proposés en dessous et les sections « Profil recherché » et « Contexte du client » se déplient. Le résumé du style indique les notes envoyées, initialisées à 5/10.
+
+### Organisation des projets locaux
+
+Dans **Projets**, « Organiser le projet » permet de modifier le nom (1 à 120 caractères), une note personnelle (5 000 caractères maximum) et le statut : À préparer, À présenter, Présenté ou Archivé. La recherche porte sur le nom du projet, le client et le produit ; elle se combine aux filtres de type et de statut. « Réinitialiser » efface ces critères. Les projets archivés restent visibles tant qu’aucun filtre ne les exclut.
+
+La clé `givaudan.projects.v1` reste compatible avec les anciennes sauvegardes : les champs manquants reçoivent le nom du produit, une note vide et le statut À préparer à la lecture, sans écriture automatique. Les métadonnées sont enregistrées lors d’une modification explicite, sans changer l’identifiant, la date d’enregistrement, le brief ni le résultat. Une erreur laisse la fenêtre ouverte et conserve les anciennes données. Aucun appel Data n’est déclenché par l’organisation.
+
+« Réutiliser ce brief » préremplit Nouveau Brief sans recherche automatique ; un message rappelle que le projet d’origine est conservé. Les notes et le statut ne sont pas repris dans la demande Data. Un résultat modifié peut être enregistré séparément ; le dédoublonnage existant s’applique si la demande et le résultat sont identiques.

@@ -5,6 +5,8 @@ import { URL } from 'node:url';
 import { fromExample } from './data-api.ts';
 import {
   saveProject,
+  updateProject,
+  filterProjects,
   listProjects,
   removeProject,
   PROJECTS_STORAGE_KEY,
@@ -242,4 +244,122 @@ test('gère le refus d’accès à localStorage par le navigateur', () => {
       Object.defineProperty(globalThis, 'localStorage', descriptor);
     else Reflect.deleteProperty(globalThis, 'localStorage');
   }
+});
+
+test('enrichit les anciennes sauvegardes sans écriture ni perte du snapshot', () => {
+  const storage = memory();
+  const project = saveProject(form, result, storage).project;
+  const legacy = globalThis.structuredClone(project);
+  delete legacy.name;
+  delete legacy.notes;
+  delete legacy.status;
+  const raw = JSON.stringify({ version: 1, projects: [legacy] });
+  storage.values.set(PROJECTS_STORAGE_KEY, raw);
+  const writes = storage.writes;
+  const restored = listProjects(storage)[0];
+  assert.equal(restored.name, result.recommendation.product.name);
+  assert.equal(restored.status, 'to_prepare');
+  assert.equal(restored.notes, '');
+  assert.deepEqual(restored.form, form);
+  assert.deepEqual(restored.result, result);
+  assert.equal(storage.values.get(PROJECTS_STORAGE_KEY), raw);
+  assert.equal(storage.writes, writes);
+  updateProject(
+    project.id,
+    { name: 'Mon projet', notes: 'À présenter', status: 'to_present' },
+    storage,
+  );
+  assert.deepEqual(listProjects(storage)[0].result, result);
+});
+
+test('modifie les métadonnées uniquement et conserve identité, date et dédoublonnage', () => {
+  const storage = memory();
+  const original = saveProject(form, result, storage).project;
+  const updated = updateProject(
+    original.id,
+    {
+      name: '  Rendez-vous été  ',
+      notes: 'Préparer un échantillon.',
+      status: 'presented',
+    },
+    storage,
+  );
+  assert.equal(updated.name, 'Rendez-vous été');
+  assert.equal(updated.savedAt, original.savedAt);
+  assert.deepEqual(updated.form, original.form);
+  assert.deepEqual(updated.result, original.result);
+  assert.deepEqual(listProjects(storage)[0], updated);
+  assert.equal(saveProject(form, result, storage).duplicate, true);
+  assert.equal(listProjects(storage)[0].notes, updated.notes);
+});
+
+test('rejette une modification invalide ou un projet supprimé et conserve les données si le stockage échoue', () => {
+  const storage = memory();
+  const project = saveProject(form, result, storage).project;
+  const raw = storage.values.get(PROJECTS_STORAGE_KEY);
+  for (const metadata of [
+    { name: ' ', notes: '', status: 'to_prepare' },
+    { name: 'x'.repeat(121), notes: '', status: 'to_prepare' },
+    { name: 'Projet', notes: 'x'.repeat(5001), status: 'to_prepare' },
+    { name: 'Projet', notes: '', status: 'inconnu' },
+    { name: 'Projet', notes: '', status: 'archived', form: {} },
+  ])
+    assert.throws(
+      () => updateProject(project.id, metadata, storage),
+      ProjectStorageError,
+    );
+  const valid = { name: 'Projet renommé', notes: '', status: 'archived' };
+  assert.throws(
+    () => updateProject(globalThis.crypto.randomUUID(), valid, storage),
+    ProjectStorageError,
+  );
+  assert.throws(
+    () =>
+      updateProject(project.id, valid, {
+        getItem: storage.getItem,
+        setItem() {
+          const error = new Error('plein');
+          error.name = 'QuotaExceededError';
+          throw error;
+        },
+      }),
+    (error) => error.code === 'quota',
+  );
+  assert.equal(storage.values.get(PROJECTS_STORAGE_KEY), raw);
+});
+
+test('combine recherche par projet, client ou produit et filtres sans changer les projets', () => {
+  const storage = memory();
+  const first = saveProject(form, result, storage).project;
+  updateProject(
+    first.id,
+    { name: 'Été fruité', notes: '', status: 'archived' },
+    storage,
+  );
+  const otherEntry = cache.entries.find(
+    (item) => item.request.product_type === 'arome',
+  );
+  const aroma = saveProject(
+    { ...fromExample(otherEntry), clientName: 'Maison Démo' },
+    { ...otherEntry.response, provenance: result.provenance },
+    storage,
+  ).project;
+  const projects = listProjects(storage);
+  const filter = (query = '', productType = 'all', status = 'all') =>
+    filterProjects(projects, { query, productType, status });
+  assert.deepEqual(
+    filter(' ETE ', 'parfum', 'archived').map((p) => p.id),
+    [first.id],
+  );
+  assert.deepEqual(
+    filter('maison demo').map((p) => p.id),
+    [aroma.id],
+  );
+  assert.ok(
+    filter(result.recommendation.product.name).some((p) => p.id === first.id),
+  );
+  assert.equal(filter('ete', 'arome').length, 0);
+  assert.equal(filter('', 'all', 'to_present').length, 0);
+  assert.deepEqual(filter(), projects);
+  assert.equal(projects.length, 2);
 });

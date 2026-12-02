@@ -102,7 +102,8 @@ function FieldError({
 
 export default function NewBriefPage({
   initialBrief,
-}: { initialBrief?: NewBriefForm } = {}) {
+  resumedProjectName,
+}: { initialBrief?: NewBriefForm; resumedProjectName?: string } = {}) {
   const [examples, setExamples] = useState<RecommendationExamples | null>(null);
   const [examplesError, setExamplesError] = useState(false);
   useEffect(() => {
@@ -402,6 +403,16 @@ export default function NewBriefPage({
           direction.
         </p>
       </div>
+      {resumedProjectName && (
+        <p
+          role="status"
+          className="rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-violet-950 [overflow-wrap:anywhere]"
+        >
+          Brief réutilisé depuis « {resumedProjectName} ». Vos modifications ne
+          changent pas le projet enregistré. Une nouvelle recherche n’est pas
+          lancée automatiquement.
+        </p>
+      )}
       <form
         className="flex flex-col gap-4 [--primary:#4e3cbb] [--primary-foreground:#fff] [--ring:#4e3cbb]"
         noValidate

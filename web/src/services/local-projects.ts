@@ -6,9 +6,31 @@ import {
 } from './data-api.ts';
 
 export const PROJECTS_STORAGE_KEY = 'givaudan.projects.v1';
+export const projectStatuses = {
+  to_prepare: 'À préparer',
+  to_present: 'À présenter',
+  presented: 'Présenté',
+  archived: 'Archivé',
+} as const;
+export const projectMetadataSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Donnez un nom au projet.')
+      .max(120, 'Le nom est limité à 120 caractères.'),
+    notes: z.string().max(5000, 'La note est limitée à 5 000 caractères.'),
+    status: z.enum(['to_prepare', 'to_present', 'presented', 'archived']),
+  })
+  .strict();
+export type ProjectMetadata = z.infer<typeof projectMetadataSchema>;
+export type ProjectStatus = ProjectMetadata['status'];
 type ProjectStorage = Pick<Storage, 'getItem' | 'setItem'>;
 const projectSchema = z
   .object({
+    name: projectMetadataSchema.shape.name.optional(),
+    notes: projectMetadataSchema.shape.notes.default(''),
+    status: projectMetadataSchema.shape.status.default('to_prepare'),
     id: z.uuid(),
     savedAt: z.iso.datetime(),
     form: newBriefSchema,
@@ -24,7 +46,12 @@ const projectSchema = z
         path: ['result'],
         message: 'Le produit ne correspond pas au brief.',
       });
-  });
+  })
+  .transform((project) => ({
+    ...project,
+    name:
+      project.name ?? project.result.recommendation.product.name.slice(0, 120),
+  }));
 const documentSchema = z
   .object({ version: z.literal(1), projects: z.array(projectSchema) })
   .superRefine((document, context) => {
@@ -162,6 +189,58 @@ export function removeProject(
   persist(projects, target);
   return { projects, removed: true };
 }
+export function updateProject(
+  id: string,
+  metadata: ProjectMetadata,
+  storage?: ProjectStorage,
+): LocalProject {
+  const parsed = projectMetadataSchema.safeParse(metadata);
+  if (!parsed.success)
+    throw new ProjectStorageError('invalid', parsed.error.issues[0].message);
+  const target = storage ?? browserStorage();
+  const projects = listProjects(target);
+  const existing = projects.find((project) => project.id === id);
+  if (!existing)
+    throw new ProjectStorageError(
+      'invalid',
+      'Ce projet n’existe plus. Fermez la fenêtre et actualisez la liste.',
+    );
+  const updated = { ...existing, ...parsed.data };
+  persist(
+    projects.map((project) => (project.id === id ? updated : project)),
+    target,
+  );
+  return updated;
+}
+
+export function filterProjects(
+  projects: LocalProject[],
+  filters: {
+    query: string;
+    productType: 'all' | NewBriefForm['productType'];
+    status: 'all' | ProjectStatus;
+  },
+): LocalProject[] {
+  const normalize = (value: string) =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fr')
+      .trim();
+  const query = normalize(filters.query);
+  return projects.filter(
+    (project) =>
+      (filters.productType === 'all' ||
+        project.form.productType === filters.productType) &&
+      (filters.status === 'all' || project.status === filters.status) &&
+      [
+        project.name,
+        project.form.clientName,
+        project.result.recommendation.product.name,
+      ].some((value) => normalize(value).includes(query)),
+  );
+}
+
 export function storageErrorMessage(error: unknown): string {
   return error instanceof ProjectStorageError
     ? error.message

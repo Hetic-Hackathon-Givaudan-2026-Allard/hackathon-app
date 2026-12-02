@@ -15,11 +15,16 @@ import type { NewBriefForm } from '@/schemas/new-brief';
 export default function App() {
   const [activePage, setActivePage] = useState<Page>('brief');
   const [briefToResume, setBriefToResume] = useState<NewBriefForm | null>(null);
+  const [resumedProjectName, setResumedProjectName] = useState<string | null>(
+    null,
+  );
   function navigate(page: Page) {
+    if (page === 'brief') setResumedProjectName(null);
     if (page === 'brief') setBriefToResume(null);
     setActivePage(page);
   }
-  function resumeBrief(form: NewBriefForm) {
+  function resumeBrief(form: NewBriefForm, projectName: string) {
+    setResumedProjectName(projectName);
     setBriefToResume(form);
     setActivePage('brief');
   }
@@ -43,7 +48,10 @@ export default function App() {
           </header>
           <section className="p-6 md:p-8" aria-labelledby="page-title">
             {activePage === 'brief' && (
-              <NewBriefPage initialBrief={briefToResume ?? undefined} />
+              <NewBriefPage
+                initialBrief={briefToResume ?? undefined}
+                resumedProjectName={resumedProjectName ?? undefined}
+              />
             )}
             {activePage === 'projects' && (
               <ProjectsPage onResume={resumeBrief} />
