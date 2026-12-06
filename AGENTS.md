@@ -23,7 +23,7 @@
 
 - `.env.example` configure `DATA_API_URL` et `DATA_API_TIMEOUT_MS` côté serveur ; `web/.env.example` configure `VITE_APP_API_URL` ; la provenance cache/direct/mock vient de l’API ; ne placer aucun secret dans `VITE_*`.
 
-- `docs/adr/0006-deploiement-render.md` retient Express servant `web/dist/` ; `render.yaml` prépare le service gratuit sur `main` sans publier automatiquement depuis cette session.
+- `docs/adr/0006-deploiement.md` retient Express servant `web/dist/` ; `render.yaml` prépare le service gratuit sur `main` sans publier automatiquement depuis cette session.
 
 - `docs/adr/0007-cache-recommandations.md` décrit `api/cache/recommendations.json` ; générer avec `npm run cache:generate`, faire relire Data/Product et ne pas modifier les réponses à la main. `RECOMMENDATION_MODE=cache` n’appelle jamais Data.
 
