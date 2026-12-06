@@ -26,7 +26,7 @@ React structure les pages et les états interactifs. TypeScript vérifie les typ
 
 Tailwind CSS définit les styles et l’adaptation aux tailles d’écran. shadcn/ui fournit les composants dont les sources restent dans `web/src/components/ui/`, avec les primitives Radix déjà utilisées par le dépôt. Ces composants servent de base personnalisable ; leur utilisation ne dispense pas de vérifier les libellés, le clavier, les contrastes et la réduction des mouvements dans les écrans assemblés.
 
-Le module `web/src/services/data-api.ts` centralise les échanges avec l’API applicative. Le frontend ne conserve aucun secret serveur dans `VITE_*`. Express distribue le frontend construit en production selon l’[ADR-0006](0006-deploiement-render.md) ; Vite n’est pas le serveur de production. Les choix de cache et de persistance locale restent définis par les ADR [0007](0007-cache-recommandations.md) et [0008](0008-sauvegardes-locales.md).
+Le module `web/src/services/data-api.ts` centralise les échanges avec l’API applicative. Le frontend ne conserve aucun secret serveur dans `VITE_*`. Express distribue le frontend construit en production selon l’[ADR-0006](0006-deploiement.md) ; Vite n’est pas le serveur de production. Les choix de cache et de persistance locale restent définis par les ADR [0007](0007-cache-recommandations.md) et [0008](0008-sauvegardes-locales.md).
 
 ## Conséquences
 

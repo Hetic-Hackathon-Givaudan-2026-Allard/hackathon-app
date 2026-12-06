@@ -99,7 +99,7 @@ La configuration se trouve dans `web/components.json`, les styles dans `web/src/
 | `.devcontainer/`                               | Poste de développement VS Code                             |
 | `docs/adr/`                                    | Décisions, dont ADR-0004 pour le mock                      |
 
-Le [registre des ADR](docs/adr/README.md) distingue la proposition initiale **0002 rejetée** des décisions acceptées. L’[ADR-0009](docs/adr/0009-stack-frontend.md) justifie React, TypeScript, Vite, Tailwind CSS et shadcn/ui. Les ADR [0005](docs/adr/0005-api-applicative.md), [0006](docs/adr/0006-deploiement-render.md), [0007](docs/adr/0007-cache-recommandations.md) et [0008](docs/adr/0008-sauvegardes-locales.md) décrivent respectivement le relais Express, Render, le cache et les projets locaux. Leur acceptation technique ne vaut pas validation métier des exemples par Data et Product.
+Le [registre des ADR](docs/adr/README.md) distingue la proposition initiale **0002 rejetée** des décisions acceptées. L’[ADR-0009](docs/adr/0009-stack-frontend.md) justifie React, TypeScript, Vite, Tailwind CSS et shadcn/ui. Les ADR [0005](docs/adr/0005-api-applicative.md), [0006](docs/adr/0006-deploiement.md), [0007](docs/adr/0007-cache-recommandations.md) et [0008](docs/adr/0008-sauvegardes-locales.md) décrivent respectivement le relais Express, Render, le cache et les projets locaux. Leur acceptation technique ne vaut pas validation métier des exemples par Data et Product.
 
 ## Vérifications
 
@@ -124,11 +124,11 @@ Test autonome avec recommandations réelles précalculées :
 docker compose -f compose.production.yaml up --build -d
 ```
 
-Ouvrir [http://localhost:8080](http://localhost:8080), puis arrêter avec `docker compose -f compose.production.yaml down`. Le [guide](docs/deploiement.md) décrit les tests, les variables Render, la création manuelle du service et le rollback. [ADR-0006](docs/adr/0006-deploiement-render.md) compare les hébergements. La CI vérifie l’image sans la publier.
+Ouvrir [http://localhost:8080](http://localhost:8080), puis arrêter avec `docker compose -f compose.production.yaml down`. Le [guide](docs/deploiement.md) décrit les tests, les variables Render, la création manuelle du service et le rollback. [ADR-0006](docs/adr/0006-deploiement.md) compare les hébergements. La CI vérifie l’image sans la publier.
 
 ## Recommandations précalculées
 
-La production utilise désormais `RECOMMENDATION_MODE=cache` : aucun appel au service Data. Dix cas fictifs et leurs réponses réelles sont livrés dans `api/cache/`, avec versions, dates et clés SHA-256. Les cas restent **à relire par Data et Product**. Ils proviennent du moteur de classement actuel, sans modèle d’IA.
+La production utilise désormais `RECOMMENDATION_MODE=cache` : aucun appel au service Data. Dix cas fictifs et leurs réponses réelles sont livrés dans `api/cache/`, avec versions, dates et clés SHA-256. Les recommandations précalculées ont été validées par les Data/IA et les Product, comme confirmé par Adrien le 2026-12-06. Cette confirmation ne renseigne pas la date exacte des relectures. Ils proviennent du moteur de classement actuel, sans modèle d’IA.
 
 Le frontend propose les exemples du type sélectionné (parfum ou arôme), qui remplissent tout le formulaire sans envoyer la demande. Le résultat affiche sa provenance. Une saisie inconnue ouvre une modale : « Choisir un exemple disponible » mène aux exemples sous le header et les met temporairement en évidence pendant 6 secondes, sans effacer la saisie. Choisir ensuite un exemple remplace les critères. Une demande absente du cache n’est pas présentée comme une absence de produit pertinent. En développement, `RECOMMENDATION_MODE=direct` conserve les appels au service configuré.
 

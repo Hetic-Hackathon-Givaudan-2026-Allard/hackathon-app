@@ -8,7 +8,7 @@ Express sert le build React, `/health`, `/examples` et `/ask` sur un même domai
 
 Les onglets actuels utilisent l’état React, sans route navigateur dédiée. Les chemins inconnus retournent 404. L’image ne contient ni serveur Vite ni secrets locaux.
 
-Décisions : [ADR-0006](adr/0006-deploiement-render.md) pour l’hébergement et [ADR-0007](adr/0007-cache-recommandations.md) pour le cache.
+Décisions : [ADR-0006](adr/0006-deploiement.md) pour l’hébergement et [ADR-0007](adr/0007-cache-recommandations.md) pour le cache.
 
 ## Vérifier localement
 
@@ -32,7 +32,7 @@ Le lancement n’utilise aucun service Data ni mock. Arrêter uniquement ce test
 docker compose -f compose.production.yaml down
 ```
 
-La génération et les relectures sont documentées dans [cache-recommandations.md](cache-recommandations.md). Les dix cas actuels sont provisoires et leur validation Data/Product reste à effectuer.
+La génération et les relectures sont documentées dans [cache-recommandations.md](cache-recommandations.md). Les recommandations des dix cas actuels ont été validées par les Data/IA et les Product, selon la confirmation d’Adrien du 2026-12-06. Toute régénération du cache nécessite une nouvelle relecture.
 
 ## Configuration
 

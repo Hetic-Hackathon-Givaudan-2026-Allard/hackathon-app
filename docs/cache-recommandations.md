@@ -2,7 +2,7 @@
 
 Le service Data peut être arrêté lorsque l’application sert son cache. Les 10 réponses livrées ont été obtenues par le script depuis le vrai `POST /ask` local, et non rédigées à la main. Le moteur actuel classe un catalogue sans modèle génératif : `model` et `prompt` valent `null`. Il ne faut pas présenter ces réponses comme issues d’un LLM.
 
-**Les cas sont des propositions fictives : Data et Product doivent encore les relire avant la démonstration.** Le fichier conserve `review.data` et `review.product` à `pending`. Leur validation humaine n’est pas déduite des tests et n’est pas un verrou automatique au démarrage.
+**Les cas sont fictifs et leurs recommandations précalculées ont été validées par les Data/IA et les Product**, selon la confirmation d’Adrien du 2026-12-06. Le fichier porte donc `review.data` et `review.product` à `approved`. Cette date est celle de la confirmation, pas nécessairement celle des relectures. La validation humaine n’est pas déduite des tests et n’est pas un verrou automatique au démarrage. Toute régénération remet les statuts à `pending` et nécessite une nouvelle relecture.
 
 ## Fichiers
 
