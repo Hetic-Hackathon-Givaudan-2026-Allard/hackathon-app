@@ -10,7 +10,7 @@
 
 React et l’API Express sont déployables sur Render. Le service Data fonctionne localement et n’a pas d’URL publique. Sa route `/ask` actuelle calcule un classement et des arguments depuis un CSV sans modèle d’IA. Le cours préconise des réponses précalculées pour une démonstration à 0 € fonctionnant avec les machines de l’équipe éteintes.
 
-Les cas Product ne sont pas encore validés. Adrien autorise dix cas fictifs provisoires pour mettre en place le mécanisme. Aucun stockage utilisateur ni historique n’est demandé ici.
+Lors de la définition initiale du mécanisme, les cas Product n’étaient pas encore validés. Adrien a autorisé dix cas fictifs provisoires pour le mettre en place. Aucun stockage utilisateur ni historique n’est demandé ici.
 
 ## Options
 
@@ -31,10 +31,12 @@ Express charge le fichier une fois au démarrage. En mode `cache`, il n’effect
 
 `GET /examples` fournit les entrées nécessaires au préremplissage intégral du formulaire. `provenance` indique `cache`, `direct` ou `mock` pour les résultats ; le frontend l’affiche sans la déduire d’une variable de build. [openapi.yaml](../../openapi.yaml), version 0.6.0, documente ces extensions du contrat applicatif sans changer les entrées FastAPI.
 
-La procédure et les limites sont dans [docs/cache-recommandations.md](../cache-recommandations.md). L’acceptation porte sur le mécanisme technique, déjà utilisé dans la démonstration publique. Elle ne vaut pas validation métier des dix cas : leur relecture humaine par Data et Product reste à recueillir et les états de relecture du JSON ne sont pas modifiés par cet ADR.
+La procédure et les limites sont dans [docs/cache-recommandations.md](../cache-recommandations.md). L’acceptation porte sur le mécanisme technique, déjà utilisé dans la démonstration publique. Cette acceptation technique ne valait pas validation métier des dix cas.
+
+**Suivi du 2026-12-06 :** Adrien confirme avoir fait valider les recommandations précalculées par les Data/IA et obtenu l’accord des Product. Les champs `review.data` et `review.product` du cache actuel sont mis à `approved`, sans modifier les réponses, les clés ni les versions. La date exacte des relectures n’est pas renseignée. Toute régénération remet ces statuts à `pending` et demande une nouvelle relecture.
 
 ## Conséquences
 
 - Positives : réponses réelles reproductibles, un seul service à héberger, pas de modèle en production, provenance visible, cache traçable et vérifiable en PR.
-- Négatives, à accepter : dix cas provisoires à faire valider, modifications libres rarement couvertes, clés et versions à maintenir, nouveau contrat applicatif à synchroniser. Le cache actuel ne démontre pas l’usage d’un modèle d’IA.
+- Négatives, à accepter : couverture limitée aux dix cas validés, modifications libres rarement couvertes, clés et versions à maintenir, nouveau contrat applicatif à synchroniser. Le cache actuel ne démontre pas l’usage d’un modèle d’IA.
 - À revoir si : les cas ne représentent pas les besoins Product, le moteur/modèle évolue, le catalogue change, une utilisation libre devient nécessaire ou le cache doit être enrichi pendant l’utilisation.
